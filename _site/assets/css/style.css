@@ -1,44 +1,63 @@
 /* ==========================================================================
    Baiqiao Zhang - academic homepage
-   Top nav + hero + sections. Light only.
-   Fira Sans body, IBM Plex Mono metadata, dusk-blue accent.
+   Layout after zhdsun.github.io: masthead, then a profile + news column
+   beside the main content. Palette, masthead lockup, theme switch and the
+   wavy link underline follow the HKUST HCI Initiative site.
    ========================================================================== */
-:root {
-  --paper: #f6f5f2;
-  /* page background, soft stone */
-  --card: #ffffff;
-  /* cards, teaser frames */
+:root,
+html[data-theme="light"] {
+  --paper: #ffffff;
+  --surface: #fafafa;
   --ink: #2c3036;
-  /* primary text, soft bluish charcoal */
-  --ink-soft: #3a3f47;
-  --muted: #6b6f76;
-  /* secondary text */
-  --faint: #9298a3;
-  /* labels, captions */
+  --muted: #5d6169;
+  --faint: #8a8e96;
   --accent: #4f648a;
-  /* dusk blue */
-  --accent-deep: #3a4d6e;
-  /* hover / sub-headings */
-  --accent-tint: #eaeef4;
-  /* pill / tag wash */
-  --line: #e6e4dd;
-  /* soft neutral hairline */
-  --line-strong: #d4d7dd;
-  /* slightly bluish hairline */
-  --rule: #cbd2dd;
-  /* dusk-blue divider */
-  --note: #bf6a2c;
-  /* refined orange, paper annotations */
+  /* slate blue */
+  --accent-soft: rgba(79, 100, 138, .08);
+  --rule: #e7e7ea;
+  --pill-border: #d4d7dd;
+  --badge-bg: #4f648a;
+  --badge-ink: #ffffff;
+  --highlight: #aa3d34;
+  /* the HCI site's highlight red */
+  --frame: #ffffff;
+  /* paper figures are drawn on white */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='4' viewBox='0 0 12 4'%3E%3Cpath d='M-3 2Q0 -1 3 2T9 2T15 2' fill='none' stroke='%234f648a' stroke-width='1'/%3E%3C/svg%3E");
+  color-scheme: light;
   --sans: "Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --measure: 860px;
-  --nav-h: 56px; }
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --masthead-h: 80px;
+  --side-w: 300px;
+  --gap: 64px;
+  --max: 74rem;
+  --scrollbar-thumb: rgba(122, 130, 143, .42);
+  --scrollbar-hover: rgba(122, 130, 143, .7); }
+
+html[data-theme="dark"] {
+  --paper: #111113;
+  --surface: #18181b;
+  --ink: #ececee;
+  --muted: #a1a1a8;
+  --faint: #7d7d85;
+  --accent: #a9bbdc;
+  --accent-soft: rgba(169, 187, 220, .1);
+  --rule: #2c2c31;
+  --pill-border: #3a3a40;
+  --badge-bg: #3b4c6b;
+  --badge-ink: #eef2fa;
+  --highlight: #ef9186;
+  --frame: #f4f4f5;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='4' viewBox='0 0 12 4'%3E%3Cpath d='M-3 2Q0 -1 3 2T9 2T15 2' fill='none' stroke='%23a9bbdc' stroke-width='1'/%3E%3C/svg%3E");
+  --scrollbar-thumb: rgba(148, 156, 170, .38);
+  --scrollbar-hover: rgba(148, 156, 170, .65);
+  color-scheme: dark; }
 
 * {
   box-sizing: border-box; }
 
 html {
-  -webkit-text-size-adjust: 100%; }
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--masthead-h) + 24px); }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -48,143 +67,927 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 17px;
-  line-height: 1.7;
-  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "kern" 1; }
+  text-rendering: optimizeLegibility; }
 
-/* --- top bar ------------------------------------------------------------ */
-.topbar {
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color .15s ease; }
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px; }
+
+strong {
+  font-weight: 600;
+  color: inherit; }
+
+em {
+  font-style: italic; }
+
+autocolor {
+  color: inherit; }
+
+img {
+  max-width: 100%;
+  height: auto; }
+
+/* --- wavy link underline ------------------------------------------------
+   At rest: a 1px rule. On hover or keyboard focus the rule fades and a
+   flowing wave rises in its place (the HCI site's person-link effect).
+   Drawn with backgrounds rather than pseudo-elements so it follows links
+   that wrap across lines. Quiet links (titles, service entries) have no
+   rule at rest and only show the wave. */
+.content p a,
+.content dd a[href],
+.news-text a,
+.profile-email a,
+.profile-links a span,
+.pub-title a,
+.site-footer a {
+  --rule-h: 1px;
+  padding-bottom: 3px;
+  background-image: var(--wave), linear-gradient(currentColor, currentColor);
+  background-repeat: repeat-x, no-repeat;
+  background-size: 12px 0, 100% var(--rule-h);
+  background-position: 0 100%, 0 calc(100% - 1.5px);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: link-wave 900ms linear infinite;
+  animation-play-state: paused;
+  transition: background-size 240ms cubic-bezier(0.22, 0.61, 0.36, 1), color 0.15s ease; }
+
+.pub-title a,
+.profile-email a,
+.profile-links a span,
+.news-text a,
+.content dd a[href] {
+  --rule-h: 0px; }
+
+.content p a:is(:hover, :focus-visible),
+.content dd a[href]:is(:hover, :focus-visible),
+.news-text a:is(:hover, :focus-visible),
+.profile-email a:is(:hover, :focus-visible),
+.profile-links a:is(:hover, :focus-visible) span,
+.pub-title a:is(:hover, :focus-visible),
+.site-footer a:is(:hover, :focus-visible) {
+  color: var(--accent);
+  background-size: 12px 4px, 100% 0;
+  animation-play-state: running; }
+
+@keyframes link-wave {
+  from {
+    background-position: 0 100%, 0 calc(100% - 1.5px); }
+  to {
+    background-position: 12px 100%, 0 calc(100% - 1.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .content p a, .content dd a[href], .news-text a,
+  .profile-email a, .profile-links a span, .pub-title a, .site-footer a {
+    animation: none;
+    transition: none; } }
+/* --- masthead ----------------------------------------------------------- */
+.masthead {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(246, 245, 242, 0.88);
-  -webkit-backdrop-filter: saturate(180%) blur(8px);
-  backdrop-filter: saturate(180%) blur(8px);
-  border-bottom: 1px solid var(--line); }
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule); }
 
-.topbar-inner {
-  max-width: var(--measure);
-  margin: 0 auto;
-  height: var(--nav-h);
-  padding: 0 28px;
+.masthead-inner {
   display: flex;
-  align-items: center;
-  gap: 18px; }
+  max-width: var(--max);
+  min-height: var(--masthead-h);
+  margin: 0 auto;
+  padding: 0 28px;
+  align-items: center; }
 
+/* Lockup, as on the HCI site. Logo artwork is 1605 x 605 viewBox units: the
+   HKUST emblem starts at x 168, the HCI wordmark's baseline is y 504. The
+   text block's last baseline sits on the wordmark baseline, with a hairline
+   from the first cap top down to it. */
 .brand {
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: -0.01em;
-  color: var(--ink);
+  --logo-w: 164px;
+  --brand-gap: 17px;
+  --name-1: 14px;
+  --name-2: 12.5px;
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  color: inherit;
+  transform: translateY(calc(var(--logo-w) * -35 / 1605)); }
+
+.brand-logo {
+  display: block;
+  flex: none; }
+
+.brand-logo img {
+  display: block;
+  width: var(--logo-w);
+  max-width: none;
+  height: auto;
+  margin-left: calc(var(--logo-w) * -168 / 1605);
+  margin-right: calc(var(--logo-w) * -141 / 1605); }
+
+.logo-on-dark {
+  display: none !important; }
+
+html[data-theme="dark"] .logo-on-dark {
+  display: block !important; }
+
+html[data-theme="dark"] .logo-on-light {
+  display: none !important; }
+
+.brand-name {
+  position: relative;
+  display: block;
+  margin: calc(var(--logo-w) * 504 / 1605 - 1.5 * var(--name-1) - 1.085 * var(--name-2)) 0 0 var(--brand-gap);
+  padding-left: var(--brand-gap);
   white-space: nowrap; }
 
-.brand:hover {
-  color: var(--accent); }
+.brand-name::before {
+  content: "";
+  position: absolute;
+  top: calc(.394 * var(--name-1));
+  bottom: calc(.415 * var(--name-2));
+  left: 0;
+  width: 1px;
+  background: var(--rule); }
 
-.topnav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 4px;
-  margin-left: 8px; }
+.brand-unit,
+.brand-school {
+  display: block;
+  line-height: 1.5; }
 
-.topnav a {
-  color: var(--muted);
-  font-size: 13.5px;
-  padding: 6px 9px;
-  border-radius: 7px;
-  transition: color 0.15s ease, background 0.15s ease; }
+.brand-unit {
+  font-size: var(--name-1);
+  font-weight: 500;
+  letter-spacing: .005em;
+  color: var(--ink); }
 
-.topnav a:hover {
-  color: var(--accent);
-  background: var(--accent-tint); }
-
-.topbar-ext {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 14px; }
-
-.topbar-ext a {
-  color: var(--faint);
-  font-size: 16px;
-  transition: color 0.15s ease; }
-
-.topbar-ext a:hover {
-  color: var(--accent); }
-
-/* --- page container ----------------------------------------------------- */
-.page {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0 28px 104px; }
-
-/* --- hero --------------------------------------------------------------- */
-.hero {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  padding: 52px 0 22px; }
-
-.hero-text {
-  flex: 1;
-  min-width: 0; }
-
-.hero .name {
-  font-size: 44px;
-  line-height: 1.05;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--accent);
-  margin: 0; }
-
-.hero .role {
-  font-size: 17px;
-  color: var(--muted);
-  margin: 8px 0 0; }
-
-.hero .role a {
+.brand-school {
+  font-size: var(--name-2);
+  letter-spacing: .01em;
   color: var(--muted); }
 
-.hero .role a:hover {
-  color: var(--accent); }
+/* Section links: plain text; the current section is carried by ink and
+   weight, with the semibold width reserved so nothing shifts. */
+.topnav {
+  display: flex;
+  margin-left: auto; }
 
-.hero-bio {
-  font-size: 16.5px;
-  line-height: 1.65;
-  color: var(--ink-soft);
-  margin: 16px 0 0; }
+.topnav a {
+  display: flex;
+  height: 44px;
+  padding: 0 14px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .005em;
+  color: var(--muted);
+  transition: color .16s ease; }
 
-.hero-media {
-  flex: 0 0 auto;
+.nav-label {
+  display: inline-grid; }
+
+.nav-label::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden; }
+
+.topnav a:hover,
+.topnav a.is-active {
+  color: var(--ink); }
+
+.topnav a.is-active {
+  font-weight: 600; }
+
+.topnav a:focus-visible {
+  outline-offset: -4px; }
+
+/* --- theme switch (copied from the HCI site) ---------------------------- */
+/* A sliding knob carries the current mode; the free end of the track shows
+   a quiet hint of the other mode. */
+.theme-switch {
+  display: inline-flex;
+  flex: none;
+  margin: 0 0 0 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+
+.theme-switch-track {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  transition: border-color .2s ease, background-color .2s ease; }
+
+.theme-switch svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round; }
+
+.theme-switch-ghost {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  color: var(--muted);
+  stroke-width: 1.9;
+  transition: opacity .25s ease; }
+
+.theme-switch-ghost--sun {
+  left: 7px;
+  opacity: 0; }
+
+.theme-switch-ghost--moon {
+  right: 7px;
+  opacity: .75; }
+
+.theme-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 3px 8px rgba(0, 0, 0, 0.08);
+  color: var(--paper);
+  transition: transform 0.44s cubic-bezier(0.34, 1.42, 0.52, 1), background-color 0.2s ease; }
+
+.theme-switch-icon {
+  position: absolute;
+  inset: 0;
+  width: 13px;
+  height: 13px;
+  margin: auto;
+  stroke-width: 2;
+  transition: opacity 0.22s ease, transform 0.44s cubic-bezier(0.34, 1.42, 0.52, 1); }
+
+.theme-switch-icon--moon {
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.4); }
+
+.theme-switch:hover .theme-switch-track {
+  border-color: var(--accent); }
+
+.theme-switch:hover .theme-switch-knob {
+  transform: translateX(3px); }
+
+.theme-switch:active .theme-switch-knob {
+  transform: translateX(1px) scale(0.9); }
+
+html[data-theme="dark"] .theme-switch-ghost--sun {
+  opacity: .75; }
+
+html[data-theme="dark"] .theme-switch-ghost--moon {
+  opacity: 0; }
+
+html[data-theme="dark"] .theme-switch-knob {
+  transform: translateX(24px); }
+
+html[data-theme="dark"] .theme-switch:hover .theme-switch-knob {
+  transform: translateX(21px); }
+
+html[data-theme="dark"] .theme-switch:active .theme-switch-knob {
+  transform: translateX(23px) scale(0.9); }
+
+html[data-theme="dark"] .theme-switch-icon--sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4); }
+
+html[data-theme="dark"] .theme-switch-icon--moon {
+  opacity: 1;
+  transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch-track, .theme-switch-ghost, .theme-switch-knob, .theme-switch-icon {
+    transition: none; } }
+/* --- two-column shell --------------------------------------------------- */
+.shell {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 28px 96px;
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start; }
+
+.content {
+  padding-top: 40px; }
+
+/* --- left column -----------------------------------------------------------
+   As on the HCI homepage: the column is sticky and exactly one screen tall.
+   The profile keeps its height; News takes the rest and scrolls on its own,
+   so the column stays in view while the main content scrolls. */
+.side {
+  position: sticky;
+  top: calc(var(--masthead-h) + 1px);
+  height: calc(100vh - var(--masthead-h) - 1px);
+  height: calc(100dvh - var(--masthead-h) - 1px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 40px 8px 20px 0; }
+
+/* --- profile ------------------------------------------------------------ */
+.profile {
+  flex: none;
   text-align: center; }
 
-.hero-media .avatar {
-  width: 168px;
-  height: 168px;
-  object-fit: cover;
-  border-radius: 14px;
-  border: 1px solid var(--line-strong);
-  background: var(--card); }
+/* Avatar: a rounded square, like the cells of a contribution graph. On
+   hover the photo turns, cell by cell, into one (assets/js/site.js). */
+/* The stage holds the tile and Clawd (assets/js/clawd.js), who can stand
+   behind the tile or in front of it. */
+.avatar-stage {
+  position: relative;
+  width: 144px;
+  margin: 0 auto 16px;
+  isolation: isolate; }
 
-.hero-email {
-  font-family: var(--sans);
-  font-size: 12.5px;
-  color: var(--accent);
-  margin: 12px 0 0; }
+.avatar-tile {
+  position: relative;
+  z-index: 1;
+  width: 144px;
+  height: 144px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+  isolation: isolate; }
 
-.hero-email a {
+.avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; }
+
+.avatar-mosaic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; }
+
+/* Hairline edge drawn above both layers, so a light mosaic still reads as a
+   tile against the page. */
+.avatar-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  pointer-events: none; }
+
+/* --- Clawd ------------------------------------------------------------------
+   Claude Code's mascot, drawn from its terminal glyphs on an 18 x 10 grid
+   (1 unit = 3px). He rests half hidden at the avatar's lower right; point
+   at him and he climbs onto the avatar and works on a laptop, each commit
+   lighting a cell of the little graph in the tile's corner. Choreography
+   in assets/js/clawd.js. */
+.clawd {
+  --clawd-body: #d97757;
+  --clawd-eye: #2b2a28;
+  --clawd-lid: #c9d0da;
+  --clawd-lid-edge: #e4e8ee;
+  --clawd-base: #9ea7b5;
+  --clawd-logo: #ffffff;
+  --clawd-glow: #d6e4ff;
+  --clawd-glow-a: .3;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  height: 30px;
+  visibility: hidden;
+  will-change: transform; }
+
+/* Behind the tile he is hidden exactly where the tile is, rounded corners
+   included; in front nothing is clipped. */
+.clawd-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  clip-path: path(evenodd, "M-200 -200H400V400H-200Z M18 0H126A18 18 0 0 1 144 18V126A18 18 0 0 1 126 144H18A18 18 0 0 1 0 126V18A18 18 0 0 1 18 0Z"); }
+
+.clawd-layer.is-front {
+  z-index: 2;
+  clip-path: none; }
+
+html[data-theme="dark"] .clawd {
+  --clawd-lid: #4a5262;
+  --clawd-lid-edge: #646d80;
+  --clawd-base: #2e333c;
+  --clawd-logo: #a9bbdc;
+  --clawd-glow: #b9ccf5;
+  --clawd-glow-a: .5; }
+
+.clawd.is-on {
+  visibility: visible; }
+
+/* Only the resting Clawd takes the pointer, over a slightly larger area
+   (still clipped to what shows past the tile). */
+.clawd.is-resting {
+  pointer-events: auto; }
+
+.clawd.is-resting::before {
+  content: "";
+  position: absolute;
+  inset: -6px; }
+
+.clawd-body {
+  transform-origin: 50% 80%; }
+
+/* the body's base, above the legs */
+.clawd-sprite {
+  display: block;
+  overflow: visible;
+  shape-rendering: crispEdges; }
+
+.clawd-sprite * {
+  transform-box: fill-box; }
+
+.clawd-shell, .clawd-arm, .clawd-leg {
+  fill: var(--clawd-body); }
+
+.clawd-eye {
+  fill: var(--clawd-eye);
+  transform-origin: 50% 50%; }
+
+.clawd-eyes {
+  transition: transform 0.18s steps(1, end); }
+
+.clawd.is-looking-up .clawd-eyes {
+  transform: translateY(-0.3333px); }
+
+.clawd.is-open .clawd-eyes {
+  transform: translateY(0.3333px); }
+
+/* eyes on the screen */
+.clawd-lid-face {
+  fill: var(--clawd-lid); }
+
+.clawd-lid-edge {
+  fill: var(--clawd-lid-edge); }
+
+.clawd-lid-logo {
+  fill: var(--clawd-logo); }
+
+.clawd-base {
+  fill: var(--clawd-base); }
+
+/* The lid, seen from behind, unfolds from the hinge. */
+.clawd-lid {
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  transition: transform 0.16s cubic-bezier(0.5, 0, 0.75, 0); }
+
+.clawd.is-open .clawd-lid {
+  transform: none;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Screen light on the chin, just above the lid. */
+.clawd-glow {
+  fill: var(--clawd-glow);
+  opacity: 0;
+  transition: opacity .3s ease; }
+
+.clawd.is-open .clawd-glow {
+  opacity: var(--clawd-glow-a); }
+
+.clawd.is-seated .clawd-eye {
+  animation: clawd-blink 3.8s linear infinite; }
+
+.clawd.is-resting .clawd-eye {
+  animation: clawd-blink 4.6s linear infinite; }
+
+.clawd.is-seated .clawd-eye + .clawd-eye {
+  animation-delay: .02s; }
+
+.clawd.is-seated .clawd-leg {
+  animation: clawd-swing 1.3s steps(1, end) infinite; }
+
+.clawd.is-seated .clawd-leg:nth-child(odd) {
+  animation-delay: -.65s; }
+
+.clawd.is-typing .clawd-arm {
+  animation: clawd-tap 0.3s steps(1, end) infinite; }
+
+.clawd.is-typing .clawd-arm--r {
+  animation-delay: -.15s; }
+
+.clawd.is-typing .clawd-glow {
+  animation: clawd-flicker 1.9s steps(1, end) infinite; }
+
+@keyframes clawd-tap {
+  0%, 100% {
+    transform: none; }
+  50% {
+    transform: translateY(0.6667px); } }
+@keyframes clawd-swing {
+  0%, 100% {
+    transform: none; }
+  50% {
+    transform: translateY(0.3333px); } }
+@keyframes clawd-blink {
+  0%, 93%, 100% {
+    transform: none; }
+  95.5% {
+    transform: scaleY(0.17); } }
+@keyframes clawd-flicker {
+  0% {
+    fill-opacity: 1; }
+  27% {
+    fill-opacity: .72; }
+  51% {
+    fill-opacity: 1; }
+  68% {
+    fill-opacity: .84; }
+  85% {
+    fill-opacity: .96; } }
+/* Bits of code that fly off the keyboard. */
+.clawd-bit {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: .5px;
+  background: var(--commit-3); }
+
+.clawd-bit[data-l="2"] {
+  background: var(--commit-2); }
+
+.clawd-bit[data-l="4"] {
+  background: var(--commit-4); }
+
+/* The commit graph: four weeks of three days, filled a week at a time. */
+.avatar-stage {
+  --commit-0: #e8ecf2;
+  --commit-1: #c6d0e0;
+  --commit-2: #97a9c6;
+  --commit-3: #6b81a7;
+  --commit-4: #4f648a; }
+
+html[data-theme="dark"] .avatar-stage {
+  --commit-0: #252a35;
+  --commit-1: #2d3b57;
+  --commit-2: #415a80;
+  --commit-3: #6580aa;
+  --commit-4: #a2b6da; }
+
+.clawd-commits {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, 7px);
+  grid-auto-columns: 7px;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent), 0 2px 8px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  transform: translateY(4px) scale(0.94);
+  transform-origin: 100% 100%;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.4, 0.5, 1);
+  pointer-events: none; }
+
+.clawd-commits.is-on {
+  opacity: 1;
+  transform: none; }
+
+.clawd-commits i {
+  border-radius: 1.5px;
+  background: var(--commit-0);
+  transition: background-color .2s ease; }
+
+.clawd-commits i[data-l="1"] {
+  background: var(--commit-1); }
+
+.clawd-commits i[data-l="2"] {
+  background: var(--commit-2); }
+
+.clawd-commits i[data-l="3"] {
+  background: var(--commit-3); }
+
+.clawd-commits i[data-l="4"] {
+  background: var(--commit-4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .clawd.is-typing .clawd-arm {
+    animation-duration: 1s; }
+
+  .clawd.is-typing .clawd-arm--r {
+    animation-delay: -.5s; }
+
+  .clawd.is-seated .clawd-leg,
+  .clawd.is-typing .clawd-glow {
+    animation: none; }
+
+  .clawd-lid, .clawd.is-open .clawd-lid, .clawd-commits {
+    transition-duration: .01s; } }
+@media print {
+  .clawd-layer, .clawd-commits {
+    display: none !important; } }
+.profile-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  color: var(--ink); }
+
+.profile-role {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted); }
+
+.profile-role a {
+  color: inherit; }
+
+.profile-role a:hover {
   color: var(--accent); }
 
-.hero-email a:hover {
-  color: var(--accent-deep); }
+.profile-role abbr {
+  text-decoration: none; }
+
+.profile-email {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5; }
+
+.profile-links {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin: 14px 0 0;
+  padding: 0; }
+
+.profile-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted); }
+
+.profile-links a:is(:hover, :focus-visible) {
+  color: var(--accent); }
+
+/* All three marks: inline SVG, viewBox trimmed to the artwork, one height,
+   so their ink lines up exactly. */
+.profile-links .icon {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 15px;
+  fill: currentColor;
+  /* Measured: centres the 15px mark on the label's cap height. */
+  transform: translateY(-0.75px); }
+
+/* The label carries 3px of bottom padding for the hover wave; cancel it in
+   layout so the text's own centre lines up with the icon's. */
+.profile-links a span {
+  margin-bottom: -3px; }
+
+/* --- news --------------------------------------------------------------- */
+.updates {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 32px; }
+
+.updates h2 {
+  flex: none;
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink); }
+
+.news-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  scrollbar-gutter: stable;
+  margin-right: -10px;
+  padding-right: 10px;
+  padding-bottom: 20px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+
+.news-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px; }
+
+.news-scroll::-webkit-scrollbar {
+  width: 6px; }
+
+.news-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px; }
+
+.news-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover); }
+
+.news-year {
+  border-top: 1px solid var(--rule); }
+
+.news-year:last-child {
+  border-bottom: 1px solid var(--rule); }
+
+.news-year summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 0 2px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none; }
+
+.news-year summary::-webkit-details-marker {
+  display: none; }
+
+.news-year summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .2s ease; }
+
+.news-year[open] summary::after {
+  transform: rotate(-135deg) translateY(-2px); }
+
+.news-year summary:hover::after {
+  border-color: var(--ink); }
+
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 10px; }
+
+/* Date above the item, as on the HCI homepage, so the text gets the
+   column's full width instead of a narrow strip beside the date. */
+.news-list li {
+  padding: 7px 0 8px;
+  font-size: 14px;
+  line-height: 1.55; }
+
+.news-date {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums; }
+
+.news-text {
+  text-wrap: pretty; }
+
+/* --- main column -------------------------------------------------------- */
+.content {
+  min-width: 0; }
+
+.content > h2:first-child {
+  margin-top: 0; }
+
+main h2 {
+  margin: 3.4rem 0 1.1rem;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  color: var(--ink);
+  display: flex;
+  align-items: center; }
+
+main h2 i.ph {
+  margin-right: .45em;
+  font-size: 1em;
+  color: var(--accent); }
+
+main h3,
+main h4 {
+  margin: 1.6rem 0 .6rem;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink); }
+
+main p {
+  margin: 0 0 1rem; }
+
+main ul,
+main ol {
+  margin: 0 0 1rem;
+  padding-left: 1.2em; }
+
+main li {
+  margin: .25em 0; }
+
+blockquote {
+  margin: 1.4rem 0;
+  padding: .2rem 0 .2rem 1.1rem;
+  border-left: 2px solid var(--rule);
+  color: var(--muted); }
+
+hr {
+  border: 0;
+  height: 1px;
+  background: var(--rule);
+  margin: 2rem 0; }
+
+code, pre {
+  font-family: var(--mono);
+  font-size: .86em; }
+
+/* --- label | content rows (Awards, Service, Teaching) ------------------- */
+.rows {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 14px;
+  margin: 0; }
+
+.rows dt {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--ink); }
+
+.rows dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55; }
+
+.rows dd a {
+  color: var(--ink); }
+
+.rows dd ul {
+  list-style: none;
+  margin: 0;
+  padding: 0; }
+
+.rows dd li {
+  margin: 0 0 5px; }
+
+/* "Special Recognition ..." and similar call-outs. */
+.rows dd li strong {
+  color: var(--highlight);
+  font-weight: 500; }
+
+.rows--dated {
+  grid-template-columns: 96px minmax(0, 1fr);
+  row-gap: 8px; }
+
+.rows--dated dt {
+  font-weight: 400;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums; }
 
 /* --- open-source contributions ----------------------------------------- */
 .open-source {
-  margin-top: 1.4rem; }
+  margin-top: 1.2rem; }
 
 .open-source p {
   margin-bottom: 12px; }
@@ -198,16 +1001,14 @@ body {
   display: inline-flex;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid transparent;
   border-radius: 6px;
   background: var(--project-color);
   color: #fff;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(44, 48, 54, 0.08);
-  transition: box-shadow 0.15s ease; }
+  transition: filter .15s ease; }
 
 .oss-badge--memosync {
   --project-color: #b6532f; }
@@ -223,12 +1024,7 @@ body {
 
 .oss-badge:hover {
   color: #fff;
-  text-decoration: none;
-  box-shadow: 0 2px 7px rgba(44, 48, 54, 0.18); }
-
-.oss-badge:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px; }
+  filter: brightness(1.08); }
 
 .oss-project-name {
   display: inline-flex;
@@ -264,280 +1060,143 @@ body {
   height: 14px;
   fill: #ffda73; }
 
-/* --- section headings (markdown h2): heading + trailing rule ------------ */
-main h2 {
-  font-family: var(--sans);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--accent);
-  margin: 3rem 0 1.4rem;
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  scroll-margin-top: calc(var(--nav-h) + 16px); }
-
-.hero + h2 {
-  margin-top: 1.2rem; }
-
-main h2 i.ph {
-  flex: 0 0 auto;
-  color: var(--accent);
-  font-size: 1.08em;
-  margin-right: 0.5em; }
-
-main h2::after {
-  content: "";
-  flex: 1 1 auto;
-  height: 1px;
-  margin-left: 0.85em;
-  background: var(--rule); }
-
-main h3,
-main h4 {
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 15.5px;
-  color: var(--accent-deep);
-  margin: 1.7rem 0 0.5rem; }
-
-/* --- prose -------------------------------------------------------------- */
-main p {
-  margin: 0 0 1.1rem; }
-
-a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: color 0.15s ease; }
-
-a:hover {
-  color: var(--accent-deep);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px; }
-
-strong {
-  font-weight: 600;
-  color: var(--accent); }
-
-em {
-  font-style: italic; }
-
-autocolor {
-  color: inherit; }
-
-main ul,
-main ol {
-  margin: 0 0 1.1rem;
-  padding-left: 1.15em; }
-
-main li {
-  margin: 0.32em 0;
-  line-height: 1.65; }
-
-main ul {
-  list-style: none;
-  padding-left: 0; }
-
-main ul > li {
-  position: relative;
-  padding-left: 1.15em; }
-
-main ul > li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.72em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--rule); }
-
-main ol {
-  padding-left: 1.3em; }
-
-/* News: folded scroll box with a refined custom scrollbar */
-main h2#news + ul {
-  list-style: none;
-  margin: 0 0 1.1rem;
-  padding: 10px 10px 10px 16px;
-  max-height: 360px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent; }
-
-main h2#news + ul > li {
-  margin: 0.1em 0;
-  padding: 0.3em 6px 0.3em 1.25em; }
-
-main h2#news + ul::-webkit-scrollbar {
-  width: 11px; }
-
-main h2#news + ul::-webkit-scrollbar-track {
-  background: transparent; }
-
-main h2#news + ul::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
-  border: 3px solid var(--card); }
-
-main h2#news + ul::-webkit-scrollbar-thumb:hover {
-  background: var(--accent); }
-
-/* News / Awards date markers: same font as the text, set apart by colour
-   only. The general `strong` rule already gives Fira Sans 600 + dusk blue
-   (brackets included), so no override is needed here. */
-blockquote {
-  margin: 1.4rem 0;
-  padding: 0.2rem 0 0.2rem 1.1rem;
-  border-left: 2px solid var(--rule);
-  color: var(--muted);
-  font-style: italic; }
-
-hr {
-  border: 0;
-  height: 1px;
-  background: var(--line);
-  margin: 2rem 0; }
-
-img {
-  max-width: 100%;
-  height: auto; }
-
-code, pre {
-  font-family: var(--mono);
-  font-size: 0.86em; }
-
-pre {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 14px;
-  overflow-x: auto; }
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 0 0 1.2rem; }
-
-th, td {
-  text-align: left;
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--line); }
-
-th {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--faint);
-  font-weight: 500; }
-
-/* --- research directions ------------------------------------------------ */
+/* --- research cards (unused include, kept for re-enabling) -------------- */
 .research-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin: 0 0 0.5rem; }
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px; }
 
 .research-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 20px 22px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease; }
-
-.research-card:hover {
-  border-color: var(--line-strong);
-  box-shadow: 0 6px 22px rgba(63, 77, 110, 0.07);
-  transform: translateY(-2px); }
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 18px 20px; }
 
 .research-card .rc-icon {
   display: block;
-  font-size: 27px;
-  line-height: 1;
+  font-size: 26px;
   color: var(--accent);
-  margin-bottom: 13px; }
+  margin-bottom: 12px; }
 
 .research-card h3 {
-  margin: 0 0 8px;
-  font-size: 17px;
-  color: var(--accent); }
+  margin: 0 0 6px; }
 
 .research-card p {
   margin: 0;
   font-size: 14px;
-  line-height: 1.6;
   color: var(--muted); }
 
 /* --- footer ------------------------------------------------------------- */
 .site-footer {
   margin-top: 4rem;
   padding-top: 1.2rem;
-  border-top: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
   color: var(--faint); }
 
 .site-footer a {
-  color: var(--faint); }
+  color: var(--muted); }
 
-.site-footer a:hover {
-  color: var(--accent); }
-
-/* --- entrance ----------------------------------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
-  .hero {
-    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px); }
-  to {
-    opacity: 1;
-    transform: none; } }
 /* --- responsive --------------------------------------------------------- */
-@media (max-width: 720px) {
+@media (max-width: 1100px) {
+  :root {
+    --side-w: 264px;
+    --gap: 48px; }
+
+  .masthead-inner {
+    padding: 0 24px; }
+
+  .shell {
+    padding: 0 24px 88px; }
+
+  .topnav a {
+    padding: 0 10px; }
+
+  .rows {
+    grid-template-columns: 150px minmax(0, 1fr); } }
+/* Short screens: the column cannot hold the profile and a useful News
+   area, so it scrolls with the page (as the HCI homepage does). */
+@media (min-width: 921px) and (max-height: 640px) {
+  .side {
+    position: static;
+    height: auto; }
+
+  .updates {
+    flex: none; }
+
+  .news-scroll {
+    flex: none;
+    max-height: 18rem; } }
+@media (max-width: 920px) {
   .topnav {
     display: none; }
 
-  .topbar-inner {
-    gap: 12px; }
+  .theme-switch {
+    margin-left: auto; }
 
-  .page {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
     padding: 0 20px 72px; }
 
-  .hero {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 20px;
-    padding: 36px 0 30px; }
+  .side {
+    position: static;
+    height: auto;
+    padding: 32px 0 8px; }
 
-  .hero .name {
-    font-size: 34px; }
+  .updates {
+    flex: none;
+    margin-top: 28px; }
 
-  .hero-bio {
-    max-width: none; }
+  /* The column scrolls with the page here, so News needs no box of its own;
+     earlier years stay folded. */
+  .news-scroll {
+    flex: none;
+    overflow: visible;
+    margin-right: 0;
+    padding: 0;
+    -webkit-mask-image: none;
+    mask-image: none; }
 
-  .hero-media {
-    text-align: center; }
+  .content {
+    padding-top: 32px; } }
+/* The two-line name needs about 1060px beside the section links, and 640px
+   once they are hidden. Where it does not fit, the logo stands alone: it
+   already carries the HKUST emblem and the HCI wordmark. */
+@media (min-width: 921px) and (max-width: 1060px), (max-width: 639px) {
+  .brand-name {
+    display: none; } }
+@media (max-width: 559px) {
+  :root {
+    --masthead-h: 64px; }
 
-  .hero-media .avatar {
-    width: 124px;
-    height: 124px; }
+  .masthead-inner {
+    padding: 0 16px; }
 
-  main h2 {
-    font-size: 19px; } }
+  .shell {
+    padding: 0 16px 64px; }
+
+  .brand {
+    --logo-w: 128px; }
+
+  .rows,
+  .rows--dated {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px; }
+
+  .rows dt {
+    text-align: left;
+    margin-top: 10px; }
+
+  .rows--dated dt {
+    margin-top: 6px; } }
 @media print {
   body {
     background: #fff;
     color: #000;
     font-size: 11pt; }
 
-  .topbar, .site-footer {
-    display: none; } }
+  .masthead, .site-footer, .theme-switch {
+    display: none; }
+
+  .shell {
+    display: block; } }
