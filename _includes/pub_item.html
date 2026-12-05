@@ -1,0 +1,17 @@
+{%- assign p = include.pub -%}
+<li class="pub">
+  {% if p.image %}<div class="pub-media"><img src="{{ p.image }}" alt="" loading="lazy"></div>{% endif %}
+  <div class="pub-body">
+    <div class="pub-title">{% if p.pdf %}<a href="{{ p.pdf }}" target="_blank" rel="noopener">{{ p.title }}</a>{% elsif p.code %}<a href="{{ p.code }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</div>
+    <div class="pub-authors">{{ p.authors }}</div>
+    <div class="pub-venue">{% if p.conference_short %}<span class="venue-badge">{{ p.conference_short }}</span>{% endif %}{% unless p.conference == p.conference_short %}<em>{{ p.conference }}</em>{% endunless %}{% if p.notes %}<span class="pub-note">{{ p.notes }}</span>{% endif %}</div>
+    <div class="pub-links">
+      {% if p.pdf %}<a href="{{ p.pdf }}" target="_blank" rel="noopener">PDF</a>{% endif %}
+      {% if p.code %}<a href="{{ p.code }}" target="_blank" rel="noopener">Code</a>{% endif %}
+      {% if p.page %}<a href="{{ p.page }}" target="_blank" rel="noopener">Website</a>{% endif %}
+      {% if p.bibtex %}<a href="{{ p.bibtex }}" target="_blank" rel="noopener">BibTeX</a>{% endif %}
+      {% if p.github_stars %}<a class="pub-github" href="https://github.com/{{ p.github_stars }}" target="_blank" rel="noopener" data-github-stars="{{ p.github_stars }}" aria-label="{{ p.github_stars }} on GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i><span>GitHub</span><span class="pub-github-stars" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.78 5.63L21 9.54l-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.91Z"/></svg><span data-star-count></span></span></a>{% endif %}
+      {% if p.others %}{{ p.others }}{% endif %}
+    </div>
+  </div>
+</li>

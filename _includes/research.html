@@ -1,0 +1,11 @@
+<h2 id="publications"><i class="ph ph-books"></i>Publications</h2>
+
+<h3 class="list-heading" id="preprint">Preprints</h3>
+<ol class="pub-list">
+  {% for p in site.data.work_in_process.main %}{% include pub_item.html pub=p %}{% endfor %}
+</ol>
+
+<h3 class="list-heading" id="peer-reviewed">Peer-Reviewed Papers</h3>
+<ol class="pub-list">
+  {% for p in site.data.publications.main %}{% include pub_item.html pub=p %}{% endfor %}
+</ol>

@@ -2,6 +2,18 @@
 <html lang="{{ site.lang | default: "en-US" }}">
   <head>
     <meta charset="UTF-8">
+    <script>
+      (function () {
+        var root = document.documentElement, theme;
+        root.classList.add('js');
+        try { theme = localStorage.getItem('theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = {% if site.auto_dark_mode %}window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : {% endif %}'light';
+        }
+        root.setAttribute('data-theme', theme);
+        root.style.colorScheme = theme;
+      })();
+    </script>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ site.title }} | {{ site.affiliation }}</title>
@@ -36,7 +48,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css" integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -48,52 +60,81 @@
   </head>
   <body>
 
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="brand" href="#top">{{ site.title }}</a>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="https://hci.cse.ust.hk/" aria-label="Human-Computer Interaction Initiative, The Hong Kong University of Science and Technology">
+          <span class="brand-logo">
+            <img src="{{ '/assets/img/hci/logo-on-light.svg' | relative_url }}" class="logo-on-light" alt="" width="1605" height="605">
+            <img src="{{ '/assets/img/hci/logo-on-dark.svg' | relative_url }}" class="logo-on-dark" alt="" width="1605" height="605">
+          </span>
+          <span class="brand-name" aria-hidden="true"><span class="brand-unit">Human-Computer Interaction Initiative</span><span class="brand-school">The Hong Kong University of Science and Technology</span></span>
+        </a>
         <nav class="topnav" aria-label="Sections">
-          <a href="#about-me">About</a>
-          <a href="#news">News</a>
-          <!-- <a href="#research">Research</a> -->
-          <a href="#preprint">Preprints</a>
-          <a href="#publications">Publications</a>
-          <a href="#awards">Awards</a>
-          <a href="#services">Service</a>
-          <a href="#misc">Gallery</a>
+          <a href="#about-me"><span class="nav-label" data-label="About">About</span></a>
+          <a href="#publications"><span class="nav-label" data-label="Publications">Publications</span></a>
+          <a href="#awards"><span class="nav-label" data-label="Awards">Awards</span></a>
+          <a href="#services"><span class="nav-label" data-label="Service">Service</span></a>
+          <a href="#teaching"><span class="nav-label" data-label="Teaching">Teaching</span></a>
+          <a href="#misc"><span class="nav-label" data-label="Misc">Misc</span></a>
         </nav>
-        <div class="topbar-ext">
-          {% if site.google_scholar %}<a href="{{ site.google_scholar }}" rel="noopener" aria-label="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i></a>{% endif %}
-          {% if site.github_link %}<a href="{{ site.github_link }}" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>{% endif %}
-          {% if site.cv_link %}<a href="{{ site.cv_link }}" rel="noopener" aria-label="CV"><i class="ai ai-cv" aria-hidden="true"></i></a>{% endif %}
-        </div>
+        <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch to night mode"><span class="theme-switch-track" aria-hidden="true"><svg class="theme-switch-ghost theme-switch-ghost--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.28 5.28l1.41 1.41m10.62 10.62 1.41 1.41M5.28 18.72l1.41-1.41M17.31 6.69l1.41-1.41"></path></svg><svg class="theme-switch-ghost theme-switch-ghost--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7Z"></path></svg><span class="theme-switch-knob"><svg class="theme-switch-icon theme-switch-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.28 5.28l1.41 1.41m10.62 10.62 1.41 1.41M5.28 18.72l1.41-1.41M17.31 6.69l1.41-1.41"></path></svg><svg class="theme-switch-icon theme-switch-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7Z"></path></svg></span></span></button>
       </div>
     </header>
 
-    <main class="page" id="top">
+    <div class="shell" id="top">
 
-      <section class="hero">
-        <div class="hero-text">
-          <h1 class="name">{{ site.title }}</h1>
-          <p class="role">
-            {{ site.position }}{% if site.affiliation %} &middot; {% if site.affiliation_link %}<a href="{{ site.affiliation_link }}" rel="noopener">{{ site.affiliation }}</a>{% else %}{{ site.affiliation }}{% endif %}{% endif %}
-          </p>
-          {% if site.tagline %}<p class="hero-bio">{{ site.tagline }}</p>{% endif %}
-        </div>
-        <div class="hero-media">
-          {% if site.avatar %}<img class="avatar" src="{{ site.avatar }}" alt="{{ site.title }}" />{% endif %}
-          {% if site.email %}<p class="hero-email"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
-        </div>
-      </section>
+      <aside class="side">
+        <section class="profile" aria-label="Profile">
+          {% if site.avatar %}
+          <div class="avatar-stage">
+            <div class="avatar-tile" data-contrib-mosaic>
+              <img class="avatar" src="{{ site.avatar }}" alt="{{ site.title }}" width="144" height="144" />
+            </div>
+          </div>
+          {% endif %}
+          <h1 class="profile-name">{{ site.title }}</h1>
+          <p class="profile-role">{{ site.position }}{% if site.department_short %} · <a href="{{ site.affiliation_link }}" rel="noopener" title="{{ site.department }}">{{ site.department_short }}</a>{% endif %} · <abbr title="{{ site.affiliation_full }}">{{ site.affiliation }}</abbr></p>
+          {% if site.email %}<p class="profile-email"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
+          <ul class="profile-links">
+            {%- comment -%} Inline SVGs, each viewBox trimmed to the artwork and drawn at the same height, so the marks align exactly (icon fonts each sit differently in their box). Google Scholar and GitHub: Simple Icons (CC0). File: Font Awesome Free (CC BY 4.0). {%- endcomment %}
+            {% if site.google_scholar %}<li><a href="{{ site.google_scholar }}" rel="noopener"><svg class="icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M5.242 13.769 0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269ZM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"/></svg><span>Scholar</span></a></li>{% endif %}
+            {% if site.github_link %}<li><a href="{{ site.github_link }}" rel="noopener"><svg class="icon" viewBox="0 .297 24 23.406" width="15" height="15" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a></li>{% endif %}
+            {% if site.cv_link %}<li><a href="{{ site.cv_link }}" rel="noopener"><svg class="icon" viewBox="0 0 384 512" width="11.25" height="15" aria-hidden="true" focusable="false"><path d="M64 0C28.7 0 0 28.7 0 64v384c0 35.3 28.7 64 64 64h256c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zm192 0v128h128L256 0zM112 256h160c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64h160c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64h160c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg><span>CV</span></a></li>{% endif %}
+          </ul>
+        </section>
 
-      {{ content }}
+        <section class="updates" aria-labelledby="news">
+          <h2 id="news">News</h2>
+          <div class="news-scroll" tabindex="0" aria-label="News; scroll for earlier years">
+            {% assign news_years = site.data.news | group_by: "year" %}
+            {% for group in news_years %}
+            <details class="news-year"{% if forloop.first %} open{% endif %}>
+              <summary>{{ group.name }}</summary>
+              <ol class="news-list">
+                {% for item in group.items %}<li><span class="news-date">{{ item.date }}</span><span class="news-text">{{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span></li>{% endfor %}
+              </ol>
+            </details>
+            {% endfor %}
+          </div>
+        </section>
+      </aside>
 
-      <footer class="site-footer">
-        {% if site.enable_footnote %}
-        <p>Built with <a href="https://jekyllrb.com/" target="_blank" rel="noopener">Jekyll</a>. &copy; {{ site.time | date: "%Y" }} {{ site.title }}.</p>
-        {% endif %}
-      </footer>
+      <main class="content">
 
-    </main>
+        {{ content }}
+
+        <footer class="site-footer">
+          {% if site.enable_footnote %}
+          <p>Built with <a href="https://jekyllrb.com/" target="_blank" rel="noopener">Jekyll</a>. &copy; {{ site.time | date: "%Y" }} {{ site.title }}.</p>
+          {% endif %}
+        </footer>
+
+      </main>
+
+    </div>
+
+    <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ 'assets/js/site.js' | file_hash }}" defer></script>
+    <script src="{{ '/assets/js/clawd.js' | relative_url }}?v={{ 'assets/js/clawd.js' | file_hash }}" defer></script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY2V628H3G"></script>

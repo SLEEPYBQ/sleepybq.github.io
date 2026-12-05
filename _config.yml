@@ -3,6 +3,10 @@ title: Baiqiao Zhang
 position: PhD Student
 affiliation: HKUST
 affiliation_link: https://cse.hkust.edu.hk/
+# Shown in the left profile column.
+department: Department of Computer Science and Engineering
+department_short: CSE
+affiliation_full: The Hong Kong University of Science and Technology
 tagline: "I work on <strong>Human-AI Alignment</strong>, I model human and AI states across modalities to build mixed-initiative systems where people and AI co-evolve.
 "
 email: baiqiao.zhang@connect.ust.hk 
