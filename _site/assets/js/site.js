@@ -53,14 +53,16 @@
 
     let lum = null;               // per-cell brightness, 0..1 after a contrast stretch
     let size = 0;
-    let shade = [];               // set, level and boosted level for each cell
-    let levels = null;            // each cell's level, 0..5, from its brightness
-    const boosted = new Uint8Array(N * N);
-    const BOOST = 2;              // lowest level a boosted cell shows
+    let colors = [];
     let paper = '#fff';
     let frame = 0;
-    const cells = [];             // { from, to, start, dur }
-    for (let k = 0; k < N * N; k++) cells.push({ from: 0, to: 0, start: 0, dur: 1 });
+    const STEP = 30;              // ms per step of a falling piece
+    const FLASH = 240;            // ms of the flash when a piece locks
+    // Per cell: a value 0 (photo) .. 1 (graph) easing from -> to; a falling
+    // cell also drops `fall` cells in steps of two, then flashes at `flash`.
+    const still = () => ({ from: 0, to: 0, start: 0, dur: 1, until: 0, fall: 0, flash: 0 });
+    const cells = [];
+    for (let k = 0; k < N * N; k++) cells.push(still());
 
     const jitter = (i, j) => {
       const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
@@ -96,8 +98,7 @@
     const readTheme = () => {
       const dark = root.getAttribute('data-theme') === 'dark';
       const set = dark ? PALETTE.dark : PALETTE.light;
-      levels = Array.from(lum, (L) => Math.min(5, Math.floor((dark ? L : 1 - L) * 6)));
-      shade = [set, levels.map((l) => set[l]), levels.map((l) => set[Math.max(l, BOOST)])];
+      colors = Array.from(lum, (L) => set[Math.min(5, Math.floor((dark ? L : 1 - L) * 6))]);
       paper = getComputedStyle(root).getPropertyValue('--paper').trim() || (dark ? '#111113' : '#ffffff');
     };
 
@@ -125,20 +126,30 @@
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const c = cells[j * N + i];
         const p = valueAt(c, now);
-        if (now < c.start + c.dur) busy = true;
+        if (now < c.until) busy = true;
         if (p <= 0) continue;
-        const x = i * cell, y = j * cell;
+        // a falling cell is still `left` cells above its place
+        const left = c.fall ? Math.max(0, c.fall - 2 * Math.floor((now - c.start) / STEP)) : 0;
+        const x = i * cell, y = (j - left) * cell;
+        if (y + cell <= 0) continue;
         // 1) erase the photo under this cell with the page colour
         ctx.globalAlpha = Math.min(1, p * 2.2);
         ctx.fillStyle = paper;
         ctx.fillRect(x - 0.25, y - 0.25, cell + 0.5, cell + 0.5);
-        // 2) the swatch pops in from the cell centre
-        const s = Math.max(0, (cell - GAP) * (reduce.matches ? 1 : pop(p)));
+        // 2) the swatch: pops in from the cell centre, or arrives whole
+        const s = Math.max(0, (cell - GAP) * (reduce.matches || c.fall ? 1 : pop(p)));
         ctx.globalAlpha = Math.min(1, p * 1.6);
-        ctx.fillStyle = shade[boosted[j * N + i] ? 2 : 1][j * N + i];
+        ctx.fillStyle = colors[j * N + i];
         ctx.beginPath();
         ctx.roundRect(x + (cell - s) / 2, y + (cell - s) / 2, s, s, Math.min(1.4, s / 3));
         ctx.fill();
+        // 3) a flash when it locks into place
+        const f = c.flash ? (now - c.flash) / FLASH : 1;
+        if (f >= 0 && f < 1) {
+          ctx.globalAlpha = 0.55 * (1 - f) * (1 - f);
+          ctx.fillStyle = '#fff';
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
       frame = busy ? requestAnimationFrame(draw) : 0;
@@ -154,49 +165,49 @@
         if (reduce.matches) { delay = 0; dur = 180; }
         else if (target) { delay = (i / (N - 1)) * 460 + j * 6 + jitter(i, j) * 90; dur = 320; }
         else { delay = (i / (N - 1)) * 300 + j * 4 + jitter(i, j) * 60; dur = 240; }
-        cells[j * N + i] = { from, to: target, start: now + delay, dur: dur * Math.max(0.35, Math.abs(target - from)) };
+        const d = dur * Math.max(0.35, Math.abs(target - from));
+        cells[j * N + i] = { ...still(), from, to: target, start: now + delay, dur: d, until: now + delay + d };
       }
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
-    // Turn the given cells to the graph: [column, row, delay in ms] each.
-    // Boosted cells show at least a middle shade, so a pattern reads even
-    // over the brightest or darkest parts of the photo.
-    const reveal = (list, boost = false) => {
+    const kick = () => { if (!frame) frame = requestAnimationFrame(draw); };
+
+    // Drop pieces of the graph into the photo: each piece is a list of
+    // [column, row] cells and falls from just above the tile, two cells a
+    // step, landing whole. `delays` gives each piece's start in ms.
+    const drop = (pieces, delays) => {
       if (!lum) return;
       const now = performance.now();
-      for (const [i, j, d] of list) {
-        if (i < 0 || j < 0 || i >= N || j >= N) continue;
-        const k = j * N + i;
-        boosted[k] = boost ? 1 : 0;
-        cells[k] = {
-          from: valueAt(cells[k], now), to: 1,
-          start: now + (reduce.matches ? 0 : d), dur: reduce.matches ? 180 : 300,
-        };
-      }
-      if (!frame) frame = requestAnimationFrame(draw);
+      pieces.forEach((cellsOf, n) => {
+        const start = now + delays[n];
+        const fall = Math.max(...cellsOf.map(([, j]) => j)) + 1;
+        const land = start + Math.ceil(fall / 2) * STEP;
+        for (const [i, j] of cellsOf) {
+          cells[j * N + i] = reduce.matches
+            ? { ...still(), to: 1, start, dur: 180, until: start + 180 }
+            : { ...still(), to: 1, start, dur: 1, fall, flash: land, until: land + FLASH };
+        }
+      });
+      kick();
     };
 
-    // Boosted cells take their true shade, each with a small pulse:
-    // [column, row, delay in ms] each.
-    const settle = (list) => {
-      if (!lum) return;
+    // A flash over the given cells: [column, row, delay in ms] each.
+    const flash = (list) => {
+      if (!lum || reduce.matches) return;
+      const now = performance.now();
       for (const [i, j, d] of list) {
-        const k = j * N + i;
-        if (!boosted[k]) continue;
-        setTimeout(() => {
-          if (!boosted[k]) return;   // cleared meanwhile
-          boosted[k] = 0;
-          if (!reduce.matches) cells[k] = { from: .4, to: 1, start: performance.now(), dur: 260 };
-          if (!frame) frame = requestAnimationFrame(draw);
-        }, reduce.matches ? 0 : d);
+        const c = cells[j * N + i];
+        c.flash = now + d;
+        c.until = Math.max(c.until, now + d + FLASH);
       }
+      kick();
     };
 
     // The photo rests as it is; Clawd (assets/js/clawd.js) drives the graph:
-    // his commits stamp patterns of it into the photo until the portrait is
-    // whole, and it sweeps back as he leaves.
-    tile.contribMosaic = { size: N, reveal, settle, clear: () => { boosted.fill(0); go(0); } };
+    // his commits drop it into the photo, piece by piece, part by part, and
+    // it sweeps back as he leaves.
+    tile.contribMosaic = { size: N, drop, flash, clear: () => go(0) };
 
     const start = () => {
       try { sample(); } catch (e) { return; }   // a cross-origin photo cannot be read; keep the plain photo
