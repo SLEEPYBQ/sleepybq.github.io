@@ -103,20 +103,7 @@
           </ul>
         </section>
 
-        <section class="updates" aria-labelledby="news">
-          <h2 id="news">News</h2>
-          <div class="news-scroll" tabindex="0" aria-label="News; scroll for earlier years">
-            {% assign news_years = site.data.news | group_by: "year" %}
-            {% for group in news_years %}
-            <details class="news-year"{% if forloop.first %} open{% endif %}>
-              <summary>{{ group.name }}</summary>
-              <ol class="news-list">
-                {% for item in group.items %}<li><span class="news-date">{{ item.date }}</span><span class="news-text">{{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span></li>{% endfor %}
-              </ol>
-            </details>
-            {% endfor %}
-          </div>
-        </section>
+        {% include news.html %}
       </aside>
 
       <main class="content">
