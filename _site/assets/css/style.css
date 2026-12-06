@@ -743,6 +743,10 @@ html[data-theme="dark"] .avatar-stage {
   flex-direction: column;
   margin-top: 32px; }
 
+/* On narrow screens News follows About Me instead (_includes/news.html). */
+.news-inline {
+  display: none; }
+
 .updates h2 {
   flex: none;
   margin: 0 0 6px;
@@ -1101,9 +1105,11 @@ code, pre {
     height: auto;
     padding: 32px 0 8px; }
 
-  .updates {
-    flex: none;
-    margin-top: 28px; }
+  .side .updates {
+    display: none; }
+
+  .news-inline {
+    display: block; }
 
   /* The column scrolls with the page here, so News needs no box of its own;
      earlier years stay folded. */
