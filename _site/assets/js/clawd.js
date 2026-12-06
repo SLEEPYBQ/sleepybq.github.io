@@ -2,11 +2,16 @@
 
    He rests half hidden at the tile's lower right, blinking now and then.
    Point at him (or tap him) and he drops to the floor, leaps onto the
-   tile's top edge and opens a laptop. While he types, a small contribution
-   graph in the tile's corner fills in, one commit at a time. When it is
-   full he closes the laptop, hops for joy and goes back to his spot, ready
-   to be poked again. With reduced motion he fades between his spot and the
-   tile instead of jumping. Styles: _sass/minimal-light.scss. */
+   tile's top edge and opens a laptop. The photo can turn into a
+   contribution graph of itself (the mosaic in assets/js/site.js), and
+   each of his commits stamps a pixel pattern of that graph into it: his
+   own silhouette, Claude's spark, a GitHub star, a diff plus, a passing
+   check, a pointer, a smiley, a heart, an infinity loop. The last commit
+   is the push: the rest of the graph grows out from the patterns until
+   the portrait is whole. Then he closes the laptop, hops for joy and heads
+   home while the photo sweeps back, ready to be poked again. With reduced
+   motion he fades between his spot and the tile instead of jumping.
+   Styles: _sass/minimal-light.scss. */
 (() => {
   const tile = document.querySelector('.avatar-stage > [data-contrib-mosaic]');
   if (!tile || !window.matchMedia || !('animate' in Element.prototype)) return;
@@ -14,9 +19,81 @@
   const stage = tile.parentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const COMMITS = 12;        // one per cell of the graph, then he is done
   const W = 54, H = 30;      // sprite box in px (18 x 10 units of 3px)
   const LEGS = 6;            // px of leg below the body's base
+
+  // His commits: pixel patterns stamped into the portrait, each in one
+  // block of a 3 x 3 layout (column, row), in this order; then the push.
+  const STAMPS = [
+    { at: [0, 0], art: [   // Claude's spark
+      '...#...',
+      '.#.#.#.',
+      '..###..',
+      '#######',
+      '..###..',
+      '.#.#.#.',
+      '...#...'] },
+    { at: [2, 2], art: [   // a heart
+      '.##.##.',
+      '#######',
+      '#######',
+      '.#####.',
+      '..###..',
+      '...#...'] },
+    { at: [1, 1], art: [   // Clawd himself, eyes open
+      '.#####.',
+      '.#.#.#.',
+      '.#.#.#.',
+      '#######',
+      '#######',
+      '.#####.',
+      '.##.##.'] },
+    { at: [2, 0], art: [   // a pointer
+      '#......',
+      '##.....',
+      '###....',
+      '####...',
+      '#####..',
+      '###....',
+      '#.##...'] },
+    { at: [0, 2], art: [   // a smiley
+      '.#####.',
+      '#######',
+      '##.#.##',
+      '#######',
+      '#.###.#',
+      '##...##',
+      '.#####.'] },
+    { at: [1, 0], art: [   // a GitHub star
+      '...#...',
+      '..###..',
+      '#######',
+      '.#####.',
+      '..###..',
+      '.##.##.',
+      '.#...#.'] },
+    { at: [1, 2], art: [   // infinity: people and AI, co-evolving
+      '.##.##.',
+      '#..#..#',
+      '#..#..#',
+      '.##.##.'] },
+    { at: [0, 1], art: [   // a passing check
+      '......#',
+      '.....##',
+      '#...##.',
+      '##.##..',
+      '.###...',
+      '..#....'] },
+    { at: [2, 1], art: [   // a diff plus
+      '..###..',
+      '..###..',
+      '#######',
+      '#######',
+      '#######',
+      '..###..',
+      '..###..'] },
+  ];
+  const COMMITS = STAMPS.length + 1;   // the patterns, then the push
 
   // The sprite, unit by unit, from the glyphs Claude Code prints:
   //    ▐▛███▜▌
@@ -59,17 +136,10 @@
   layer.appendChild(el);
   stage.appendChild(layer);
 
-  const graph = document.createElement('div');
-  graph.className = 'clawd-commits';
-  graph.setAttribute('aria-hidden', 'true');
-  const cells = [];
-  for (let k = 0; k < COMMITS; k++) {
-    const c = document.createElement('i');
-    c.dataset.l = '0';
-    graph.appendChild(c);
-    cells.push(c);
-  }
-  tile.appendChild(graph);
+  // The portrait mosaic; without it (a photo that cannot be read) his
+  // commits simply change nothing.
+  const mosaic = () => tile.contribMosaic || { size: 0, reveal() {}, clear() {} };
+  let lit = null;            // which squares of the portrait are already turned
 
   let phase = 'intro';       // intro | rest | busy
   let armed = true;          // false while the pointer is still on him after a visit
@@ -161,14 +231,68 @@
       { duration: 280, easing: 'ease-out' });
   };
 
-  // Each commit lights the next day, week by week, at a random level.
+  const noise = (i, j) => {
+    const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  // A pattern blooms from its middle outwards.
+  const stamp = ({ at: [bx, by], art }) => {
+    const m = mosaic(), N = m.size, B = Math.floor(N / 3);
+    if (!N) return;
+    const h = art.length, w = art[0].length;
+    const x0 = bx * B, y0 = by * B + Math.floor((B - 1 - h) / 2);
+    const cx = (w - 1) / 2, cy = (h - 1) / 2;
+    const list = [];
+    art.forEach((row, v) => [...row].forEach((ch, u) => {
+      if (ch !== '#') return;
+      const i = x0 + u, j = y0 + v;
+      lit[j * N + i] = 1;
+      list.push([i, j, (Math.abs(u - cx) + Math.abs(v - cy)) * 32 + noise(i, j) * 30]);
+    }));
+    m.reveal(list, true);
+  };
+
+  // The push: the rest grows out from the patterns, ring by ring, until
+  // they meet and the portrait is whole, while the patterns themselves
+  // settle into the portrait's true shades.
+  const push = () => {
+    const m = mosaic(), N = m.size;
+    if (!N) return;
+    const dist = new Int16Array(N * N).fill(-1);
+    let ring = [];
+    const own = [];
+    for (let k = 0; k < N * N; k++) {
+      if (!lit[k]) continue;
+      dist[k] = 0;
+      ring.push(k);
+      own.push([k % N, Math.floor(k / N), noise(k % N, k) * 120]);
+    }
+    const list = [];
+    for (let d = 1; ring.length; d++) {
+      const next = [];
+      for (const k of ring) {
+        const i = k % N, j = (k - i) / N;
+        for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+          if (a < 0 || b < 0 || a >= N || b >= N) continue;
+          const q = b * N + a;
+          if (dist[q] !== -1) continue;
+          dist[q] = d;
+          next.push(q);
+          list.push([a, b, (d - 1) * 85 + noise(a, b) * 70]);
+        }
+      }
+      ring = next;
+    }
+    lit.fill(1);
+    m.settle(own);
+    m.reveal(list);
+  };
+
   const commit = (n) => {
-    const r = Math.random();
-    const c = cells[n];
-    c.dataset.l = String(r < .34 ? 1 : r < .64 ? 2 : r < .87 ? 3 : 4);
+    if (n < STAMPS.length) stamp(STAMPS[n]);
+    else push();
     if (reduce.matches) return;
-    c.animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.3)', offset: .55 }, { transform: 'none' }],
-      { duration: 340, easing: 'cubic-bezier(.3,.7,.4,1)' });
     body.animate([{ transform: 'none' }, { transform: 'scale(1.04, .94)', offset: .35 }, { transform: 'none' }],
       { duration: 220, easing: 'ease-out' });
   };
@@ -218,7 +342,7 @@
     const id = ++run;
     phase = 'busy';
     el.classList.remove('is-resting');
-    cells.forEach((c) => { c.dataset.l = '0'; });
+    lit = new Uint8Array(Math.max(1, mosaic().size ** 2));
     const s = spots();
 
     if (reduce.matches) {
@@ -250,12 +374,11 @@
 
   const work = async (id) => {
     el.classList.add('is-open');
-    graph.classList.add('is-on');
     await wait(reduce.matches ? 200 : 320); if (!alive(id)) return;
     el.classList.add('is-typing');
 
     let n = 0;
-    const step = reduce.matches ? 1100 : 700;
+    const step = reduce.matches ? 1100 : 720;
     const tick = () => {
       if (!alive(id)) return;
       commit(n++);
@@ -274,17 +397,18 @@
     }
   };
 
-  // Graph full: close the laptop, a happy hop, then home.
+  // Portrait done: let the push land, close the laptop, a happy hop, then
+  // home while the photo sweeps back.
   const finish = async (id) => {
     stopWork();
-    await wait(420); if (!alive(id)) return;
+    await wait(reduce.matches ? 600 : 1100); if (!alive(id)) return;
     el.classList.remove('is-open');
     await wait(360); if (!alive(id)) return;
     const s = spots();
 
     if (reduce.matches) {
       await wait(500); if (!alive(id)) return;
-      graph.classList.remove('is-on');
+      mosaic().clear();
       if (!(await fade(0, 300)) || !alive(id)) return;
       rest();
       await fade(1, 320);
@@ -293,7 +417,7 @@
 
     if (!(await jump(id, s.seat, 300, 9, .6)) || !alive(id)) return;
     await wait(260); if (!alive(id)) return;
-    graph.classList.remove('is-on');
+    mosaic().clear();
     el.classList.remove('is-seated');
     if (!(await jump(id, s.out, 620, 64, .8)) || !alive(id)) return;
     front(false);
@@ -309,7 +433,7 @@
     el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     el.querySelectorAll('.clawd-bit').forEach((b) => b.remove());
     sparks = 0;
-    graph.classList.remove('is-on');
+    mosaic().clear();
     rest();
   };
 
