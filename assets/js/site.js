@@ -28,11 +28,11 @@
     system.addEventListener('change', (e) => { if (!saved()) apply(e.matches ? 'dark' : 'light'); });
   }
 
-  /* Avatar: the photo at rest; on hover it turns, cell by cell, into a
-     contribution graph of itself. Columns are weeks and rows are days, so
-     the cells flip left to right, and top to bottom within a column, with a
-     little fixed jitter. Each cell's shade comes from the photo's brightness
-     there. Leaving sweeps it back. On touch screens a tap toggles it. */
+  /* Avatar: the photo can turn, cell by cell, into a contribution graph of
+     itself. Columns are weeks and rows are days, so the cells flip left to
+     right, and top to bottom within a column, with a little fixed jitter.
+     Each cell's shade comes from the photo's brightness there. Clawd
+     (assets/js/clawd.js) builds it with his commits and sweeps it away. */
   const tile = document.querySelector('[data-contrib-mosaic]');
   const photo = tile && tile.querySelector('img');
   if (tile && photo) {
@@ -53,7 +53,10 @@
 
     let lum = null;               // per-cell brightness, 0..1 after a contrast stretch
     let size = 0;
-    let colors = [];
+    let shade = [];               // set, level and boosted level for each cell
+    let levels = null;            // each cell's level, 0..5, from its brightness
+    const boosted = new Uint8Array(N * N);
+    const BOOST = 2;              // lowest level a boosted cell shows
     let paper = '#fff';
     let frame = 0;
     const cells = [];             // { from, to, start, dur }
@@ -93,7 +96,8 @@
     const readTheme = () => {
       const dark = root.getAttribute('data-theme') === 'dark';
       const set = dark ? PALETTE.dark : PALETTE.light;
-      colors = Array.from(lum, (L) => set[Math.min(5, Math.floor((dark ? L : 1 - L) * 6))]);
+      levels = Array.from(lum, (L) => Math.min(5, Math.floor((dark ? L : 1 - L) * 6)));
+      shade = [set, levels.map((l) => set[l]), levels.map((l) => set[Math.max(l, BOOST)])];
       paper = getComputedStyle(root).getPropertyValue('--paper').trim() || (dark ? '#111113' : '#ffffff');
     };
 
@@ -131,7 +135,7 @@
         // 2) the swatch pops in from the cell centre
         const s = Math.max(0, (cell - GAP) * (reduce.matches ? 1 : pop(p)));
         ctx.globalAlpha = Math.min(1, p * 1.6);
-        ctx.fillStyle = colors[j * N + i];
+        ctx.fillStyle = shade[boosted[j * N + i] ? 2 : 1][j * N + i];
         ctx.beginPath();
         ctx.roundRect(x + (cell - s) / 2, y + (cell - s) / 2, s, s, Math.min(1.4, s / 3));
         ctx.fill();
@@ -155,21 +159,44 @@
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
-    let on = false;
-    let lastPointer = 'mouse';
-    tile.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
-    tile.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'touch') return;
-      on = true; go(1);
-    });
-    tile.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'touch') return;
-      on = false; go(0);
-    });
-    tile.addEventListener('click', () => {
-      if (lastPointer !== 'touch') return;
-      on = !on; go(on ? 1 : 0);
-    });
+    // Turn the given cells to the graph: [column, row, delay in ms] each.
+    // Boosted cells show at least a middle shade, so a pattern reads even
+    // over the brightest or darkest parts of the photo.
+    const reveal = (list, boost = false) => {
+      if (!lum) return;
+      const now = performance.now();
+      for (const [i, j, d] of list) {
+        if (i < 0 || j < 0 || i >= N || j >= N) continue;
+        const k = j * N + i;
+        boosted[k] = boost ? 1 : 0;
+        cells[k] = {
+          from: valueAt(cells[k], now), to: 1,
+          start: now + (reduce.matches ? 0 : d), dur: reduce.matches ? 180 : 300,
+        };
+      }
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    // Boosted cells take their true shade, each with a small pulse:
+    // [column, row, delay in ms] each.
+    const settle = (list) => {
+      if (!lum) return;
+      for (const [i, j, d] of list) {
+        const k = j * N + i;
+        if (!boosted[k]) continue;
+        setTimeout(() => {
+          if (!boosted[k]) return;   // cleared meanwhile
+          boosted[k] = 0;
+          if (!reduce.matches) cells[k] = { from: .4, to: 1, start: performance.now(), dur: 260 };
+          if (!frame) frame = requestAnimationFrame(draw);
+        }, reduce.matches ? 0 : d);
+      }
+    };
+
+    // The photo rests as it is; Clawd (assets/js/clawd.js) drives the graph:
+    // his commits stamp patterns of it into the photo until the portrait is
+    // whole, and it sweeps back as he leaves.
+    tile.contribMosaic = { size: N, reveal, settle, clear: () => { boosted.fill(0); go(0); } };
 
     const start = () => {
       try { sample(); } catch (e) { return; }   // a cross-origin photo cannot be read; keep the plain photo

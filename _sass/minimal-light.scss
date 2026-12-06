@@ -404,8 +404,9 @@ html[data-theme="dark"] .theme-switch-icon--moon { opacity: 1; transform: none; 
   text-align: center;
 }
 
-/* Avatar: a rounded square, like the cells of a contribution graph. On
-   hover the photo turns, cell by cell, into one (assets/js/site.js). */
+/* Avatar: a rounded square, like the cells of a contribution graph. When
+   Clawd works on it, the photo turns, cell by cell, into one
+   (assets/js/site.js, assets/js/clawd.js). */
 /* The stage holds the tile and Clawd (assets/js/clawd.js), who can stand
    behind the tile or in front of it. */
 .avatar-stage {
@@ -456,8 +457,8 @@ html[data-theme="dark"] .theme-switch-icon--moon { opacity: 1; transform: none; 
    Claude Code's mascot, drawn from its terminal glyphs on an 18 x 10 grid
    (1 unit = 3px). He rests half hidden at the avatar's lower right; point
    at him and he climbs onto the avatar and works on a laptop, each commit
-   lighting a cell of the little graph in the tile's corner. Choreography
-   in assets/js/clawd.js. */
+   turning two more weeks of the photo into a contribution graph.
+   Choreography in assets/js/clawd.js. */
 
 .clawd {
   --clawd-body: #d97757;
@@ -596,7 +597,7 @@ html[data-theme="dark"] .clawd {
 .clawd-bit[data-l="2"] { background: var(--commit-2); }
 .clawd-bit[data-l="4"] { background: var(--commit-4); }
 
-/* The commit graph: four weeks of three days, filled a week at a time. */
+/* Slate levels of the contribution graph, for the code bits. */
 .avatar-stage {
   --commit-0: #e8ecf2;
   --commit-1: #c6d0e0;
@@ -613,52 +614,17 @@ html[data-theme="dark"] .avatar-stage {
   --commit-4: #a2b6da;
 }
 
-.clawd-commits {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 3;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(3, 7px);
-  grid-auto-columns: 7px;
-  gap: 2px;
-  padding: 5px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent), 0 2px 8px rgba(0, 0, 0, .08);
-  opacity: 0;
-  transform: translateY(4px) scale(.94);
-  transform-origin: 100% 100%;
-  transition: opacity .25s ease, transform .35s cubic-bezier(.34, 1.4, .5, 1);
-  pointer-events: none;
-}
-
-.clawd-commits.is-on { opacity: 1; transform: none; }
-
-.clawd-commits i {
-  border-radius: 1.5px;
-  background: var(--commit-0);
-  transition: background-color .2s ease;
-}
-
-.clawd-commits i[data-l="1"] { background: var(--commit-1); }
-.clawd-commits i[data-l="2"] { background: var(--commit-2); }
-.clawd-commits i[data-l="3"] { background: var(--commit-3); }
-.clawd-commits i[data-l="4"] { background: var(--commit-4); }
 
 @media (prefers-reduced-motion: reduce) {
   .clawd.is-typing .clawd-arm { animation-duration: 1s; }
   .clawd.is-typing .clawd-arm--r { animation-delay: -.5s; }
   .clawd.is-seated .clawd-leg,
   .clawd.is-typing .clawd-glow { animation: none; }
-  .clawd-lid, .clawd.is-open .clawd-lid, .clawd-commits { transition-duration: .01s; }
+  .clawd-lid, .clawd.is-open .clawd-lid { transition-duration: .01s; }
 }
 
 @media print {
-  .clawd-layer, .clawd-commits { display: none !important; }
+  .clawd-layer { display: none !important; }
 }
 
 .profile-name {
