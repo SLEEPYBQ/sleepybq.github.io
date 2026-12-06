@@ -2,15 +2,15 @@
 
    He rests half hidden at the tile's lower right, blinking now and then.
    Point at him (or tap him) and he drops to the floor, leaps onto the
-   tile's top edge and opens a laptop. The photo can turn into a
-   contribution graph of itself (the mosaic in assets/js/site.js), and
-   each of his commits stamps a pixel pattern of that graph into it: his
-   own silhouette, Claude's spark, a GitHub star, a diff plus, a passing
-   check, a pointer, a smiley, a heart, an infinity loop. The last commit
-   is the push: the rest of the graph grows out from the patterns until
-   the portrait is whole. Then he closes the laptop, hops for joy and heads
+   tile's top edge and opens a laptop. Then he builds the photo's
+   contribution graph (the mosaic in assets/js/site.js) like a falling-block
+   game: the graph is cut into irregular pieces along the portrait's lights
+   and darks, and each commit drops one part of it, piece by piece, in an
+   order gravity allows: sweater, neck, bookshelf, face, left wall, window,
+   hair, then what is above the head. When the last piece locks a flash runs
+   up the finished portrait; he closes the laptop, hops for joy and heads
    home while the photo sweeps back, ready to be poked again. With reduced
-   motion he fades between his spot and the tile instead of jumping.
+   motion he fades between his spot and the tile, and the pieces fade in.
    Styles: _sass/minimal-light.scss. */
 (() => {
   const tile = document.querySelector('.avatar-stage > [data-contrib-mosaic]');
@@ -22,78 +22,51 @@
   const W = 54, H = 30;      // sprite box in px (18 x 10 units of 3px)
   const LEGS = 6;            // px of leg below the body's base
 
-  // His commits: pixel patterns stamped into the portrait, each in one
-  // block of a 3 x 3 layout (column, row), in this order; then the push.
-  const STAMPS = [
-    { at: [0, 0], art: [   // Claude's spark
-      '...#...',
-      '.#.#.#.',
-      '..###..',
-      '#######',
-      '..###..',
-      '.#.#.#.',
-      '...#...'] },
-    { at: [2, 2], art: [   // a heart
-      '.##.##.',
-      '#######',
-      '#######',
-      '.#####.',
-      '..###..',
-      '...#...'] },
-    { at: [1, 1], art: [   // Clawd himself, eyes open
-      '.#####.',
-      '.#.#.#.',
-      '.#.#.#.',
-      '#######',
-      '#######',
-      '.#####.',
-      '.##.##.'] },
-    { at: [2, 0], art: [   // a pointer
-      '#......',
-      '##.....',
-      '###....',
-      '####...',
-      '#####..',
-      '###....',
-      '#.##...'] },
-    { at: [0, 2], art: [   // a smiley
-      '.#####.',
-      '#######',
-      '##.#.##',
-      '#######',
-      '#.###.#',
-      '##...##',
-      '.#####.'] },
-    { at: [1, 0], art: [   // a GitHub star
-      '...#...',
-      '..###..',
-      '#######',
-      '.#####.',
-      '..###..',
-      '.##.##.',
-      '.#...#.'] },
-    { at: [1, 2], art: [   // infinity: people and AI, co-evolving
-      '.##.##.',
-      '#..#..#',
-      '#..#..#',
-      '.##.##.'] },
-    { at: [0, 1], art: [   // a passing check
-      '......#',
-      '.....##',
-      '#...##.',
-      '##.##..',
-      '.###...',
-      '..#....'] },
-    { at: [2, 1], art: [   // a diff plus
-      '..###..',
-      '..###..',
-      '#######',
-      '#######',
-      '#######',
-      '..###..',
-      '..###..'] },
+  // The portrait's 24 x 24 graph, cut into pieces: one symbol per square,
+  // the same symbol for the squares of one piece. The cut follows the
+  // photo's lights and darks (sweater, neck, face, hair, bookshelf, wall,
+  // window), every piece can fall straight down onto what is already there,
+  // and the symbols run in drop order.
+  const BOARD = [
+      'ssssBCCCRRRRTTTTTTTKLLLL',
+      'srrrBBCCRRRRRTTTTTTKKLLL',
+      'qrrrBBBCRRRRPQTSSSSKKKLL',
+      'qrrrBBAAARNPPQOOSSSKKKKJ',
+      'qqrrBBAAARNPPQOOOSSKKJJJ',
+      'qqqpBBzzANNPwQMOOOIKKJJJ',
+      'qqppBzzzANNPwMMMOOIIHJJJ',
+      'qpppBzzzANNwwuMMMOIHHHHJ',
+      'ppppzzzzAvvuuuMMMMHHHHHF',
+      'ooppyyzzvvuuuuuGGGGGHHFF',
+      'ooopyyyzttttuuuGGGGGHFFF',
+      'ooooyyyytttttuuDGGGEFFFF',
+      'ooooyxxxmttttuuDGGEEEFFF',
+      'oookxxxxmtttnnnDDDEEEEFF',
+      'ggekkkxxmmlllniDDDDEEEEF',
+      'geeehhhhhlllllifffjjjjjj',
+      'geeehhhhcclllliffffbjjj8',
+      'g9eeaaahccclddi7fbbbbb88',
+      '99eaaaacccc66d77fbbb8888',
+      '9999aaaaac666d777bbb8888',
+      '09999aaaa2666677777b5588',
+      '000011122226333744455558',
+      '000011112222333344445555',
+      '000001111222233334444555',
   ];
-  const COMMITS = STAMPS.length + 1;   // the patterns, then the push
+  // His commits: one part each, its pieces in drop order.
+  const COMMITS = [
+      ['sweater', '0123456789abcdefghijk'],
+      ['neck', 'lmn'],
+      ['bookshelf', 'opqrs'],
+      ['face', 'tuvw'],
+      ['left wall', 'xyzABC'],
+      ['window', 'DEFGHIJKL'],
+      ['hair', 'MNOPQ'],
+      ['above head', 'RST'],
+  ];
+  const PIECES = {};
+  BOARD.forEach((row, j) => [...row].forEach((ch, i) => { (PIECES[ch] = PIECES[ch] || []).push([i, j]); }));
+  const GAP = 130;           // ms between pieces; one falls past another's height first
 
   // The sprite, unit by unit, from the glyphs Claude Code prints:
   //    ▐▛███▜▌
@@ -138,8 +111,10 @@
 
   // The portrait mosaic; without it (a photo that cannot be read) his
   // commits simply change nothing.
-  const mosaic = () => tile.contribMosaic || { size: 0, reveal() {}, clear() {} };
-  let lit = null;            // which squares of the portrait are already turned
+  const mosaic = () => {
+    const m = tile.contribMosaic;
+    return m && m.size === BOARD.length ? m : { size: 0, drop() {}, flash() {}, clear() {} };
+  };
 
   let phase = 'intro';       // intro | rest | busy
   let armed = true;          // false while the pointer is still on him after a visit
@@ -231,70 +206,22 @@
       { duration: 280, easing: 'ease-out' });
   };
 
-  const noise = (i, j) => {
-    const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
-    return v - Math.floor(v);
-  };
-
-  // A pattern blooms from its middle outwards.
-  const stamp = ({ at: [bx, by], art }) => {
-    const m = mosaic(), N = m.size, B = Math.floor(N / 3);
-    if (!N) return;
-    const h = art.length, w = art[0].length;
-    const x0 = bx * B, y0 = by * B + Math.floor((B - 1 - h) / 2);
-    const cx = (w - 1) / 2, cy = (h - 1) / 2;
-    const list = [];
-    art.forEach((row, v) => [...row].forEach((ch, u) => {
-      if (ch !== '#') return;
-      const i = x0 + u, j = y0 + v;
-      lit[j * N + i] = 1;
-      list.push([i, j, (Math.abs(u - cx) + Math.abs(v - cy)) * 32 + noise(i, j) * 30]);
-    }));
-    m.reveal(list, true);
-  };
-
-  // The push: the rest grows out from the patterns, ring by ring, until
-  // they meet and the portrait is whole, while the patterns themselves
-  // settle into the portrait's true shades.
-  const push = () => {
-    const m = mosaic(), N = m.size;
-    if (!N) return;
-    const dist = new Int16Array(N * N).fill(-1);
-    let ring = [];
-    const own = [];
-    for (let k = 0; k < N * N; k++) {
-      if (!lit[k]) continue;
-      dist[k] = 0;
-      ring.push(k);
-      own.push([k % N, Math.floor(k / N), noise(k % N, k) * 120]);
-    }
-    const list = [];
-    for (let d = 1; ring.length; d++) {
-      const next = [];
-      for (const k of ring) {
-        const i = k % N, j = (k - i) / N;
-        for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
-          if (a < 0 || b < 0 || a >= N || b >= N) continue;
-          const q = b * N + a;
-          if (dist[q] !== -1) continue;
-          dist[q] = d;
-          next.push(q);
-          list.push([a, b, (d - 1) * 85 + noise(a, b) * 70]);
-        }
-      }
-      ring = next;
-    }
-    lit.fill(1);
-    m.settle(own);
-    m.reveal(list);
-  };
-
+  // A commit drops one part, piece by piece. Returns how long that takes.
   const commit = (n) => {
-    if (n < STAMPS.length) stamp(STAMPS[n]);
-    else push();
-    if (reduce.matches) return;
-    body.animate([{ transform: 'none' }, { transform: 'scale(1.04, .94)', offset: .35 }, { transform: 'none' }],
-      { duration: 220, easing: 'ease-out' });
+    const ids = [...COMMITS[n][1]];
+    mosaic().drop(ids.map((ch) => PIECES[ch]), ids.map((_, k) => k * GAP));
+    if (!reduce.matches) {
+      body.animate([{ transform: 'none' }, { transform: 'scale(1.04, .94)', offset: .35 }, { transform: 'none' }],
+        { duration: 220, easing: 'ease-out' });
+    }
+    return ids.length * GAP;
+  };
+
+  // The portrait is whole: a flash runs up it, row by row.
+  const complete = () => {
+    const list = [];
+    BOARD.forEach((row, j) => [...row].forEach((_, i) => list.push([i, j, (BOARD.length - 1 - j) * 26 + (i % 3) * 6])));
+    mosaic().flash(list);
   };
 
   // A bit of code flies off a hand.
@@ -342,7 +269,6 @@
     const id = ++run;
     phase = 'busy';
     el.classList.remove('is-resting');
-    lit = new Uint8Array(Math.max(1, mosaic().size ** 2));
     const s = spots();
 
     if (reduce.matches) {
@@ -378,12 +304,11 @@
     el.classList.add('is-typing');
 
     let n = 0;
-    const step = reduce.matches ? 1100 : 720;
     const tick = () => {
       if (!alive(id)) return;
-      commit(n++);
-      if (n >= COMMITS) { finish(id); return; }
-      ticker = setTimeout(tick, step + Math.random() * 160);
+      const took = commit(n++);
+      if (n >= COMMITS.length) { ticker = setTimeout(() => finish(id), took); return; }
+      ticker = setTimeout(tick, took + (reduce.matches ? 700 : 380) + Math.random() * 120);
     };
     ticker = setTimeout(tick, 380);
 
@@ -397,10 +322,12 @@
     }
   };
 
-  // Portrait done: let the push land, close the laptop, a happy hop, then
-  // home while the photo sweeps back.
+  // Portrait done: the last piece locks, a flash runs up it, then he closes
+  // the laptop, a happy hop, and home while the photo sweeps back.
   const finish = async (id) => {
+    await wait(reduce.matches ? 300 : 420); if (!alive(id)) return;
     stopWork();
+    complete();
     await wait(reduce.matches ? 600 : 1100); if (!alive(id)) return;
     el.classList.remove('is-open');
     await wait(360); if (!alive(id)) return;
