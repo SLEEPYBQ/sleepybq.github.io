@@ -4,7 +4,8 @@
     {% for image in site.static_files %}
       {% if image.path contains 'images/gallery' %}
         <a href="{{ site.baseurl }}{{ image.path }}" class="gallery-item">
-          <img src="{{ site.baseurl }}{{ image.path }}" alt="{{ image.name | remove: '.jpg' | remove: '.png' | remove: '.jpeg' | capitalize }}"/>
+          {% assign size = site.data.gallery_sizes[image.name] -%}
+          <img width="{{ size[0] | default: 1200 }}" height="{{ size[1] | default: 900 }}" decoding="async" alt="{{ image.name | remove: '.jpg' | remove: '.png' | remove: '.jpeg' | capitalize }}"/>
         </a>
       {% endif %}
     {% endfor %}
@@ -52,25 +53,57 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/default-skin/default-skin.min.css">
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+<script defer fetchpriority="low" src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script>
+<script defer fetchpriority="low" src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js"></script>
+<script defer fetchpriority="low" src="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe.min.js"></script>
+<script defer fetchpriority="low" src="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
 
 <script>
-  $(document).ready(function() {
-    // 初始化 Justified Gallery
-    $("#justified-gallery").justifiedGallery({
-      rowHeight: 200,
-      margins: 5,
-      lastRow: 'justify',
-      border: 0,
-      randomize: false,
-      waitThumbnailsLoad: true
-    }).on('jg.complete', function() {
-      // JustifiedGallery 加载完成后再初始化 PhotoSwipe
+  document.addEventListener('DOMContentLoaded', () => {
+    const gallery = document.getElementById('justified-gallery');
+    const links = [...gallery.querySelectorAll('.gallery-item')];
+
+    // Reserve the rows from image dimensions before requesting any originals.
+    function watchRows() {
+      const nearby = new Set();
+      let active = 0;
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) nearby.add(entry.target);
+          else nearby.delete(entry.target);
+        }
+        pump();
+      }, { rootMargin: '600px 0px' });
+
+      function pump() {
+        for (const link of nearby) {
+          if (active >= 2) break;
+          nearby.delete(link);
+          observer.unobserve(link);
+          const img = link.querySelector('img');
+          active++;
+          img.onload = img.onerror = () => {
+            link.classList.add('jg-entry-visible');
+            active--;
+            pump();
+          };
+          img.src = link.href;
+        }
+      }
+      links.forEach(link => observer.observe(link));
+    }
+
+    if (window.jQuery && jQuery.fn.justifiedGallery) {
+      jQuery(gallery).one('jg.complete', watchRows).justifiedGallery({
+        rowHeight: 200, margins: 5, lastRow: 'justify', border: 0,
+        randomize: false, waitThumbnailsLoad: false
+      });
+    } else {
+      watchRows();
+    }
+    if (window.jQuery && window.PhotoSwipe && window.PhotoSwipeUI_Default) {
       initPhotoSwipeFromDOM('#justified-gallery');
-    });
+    }
   });
 
   // 初始化 PhotoSwipe
@@ -86,7 +119,8 @@
         
         // 创建幻灯片对象
         linkEl = figureEl;
-        size = [0, 0]; // 初始化大小，稍后会动态设置
+        var image = linkEl.querySelector('img');
+        size = [image.getAttribute('width'), image.getAttribute('height')];
 
         item = {
           src: linkEl.getAttribute('href'),
@@ -200,24 +234,7 @@
         options.showAnimationDuration = 0;
       }
       
-      // 创建并初始化 PhotoSwipe
       gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, options);
-      
-      // 创建并初始化 PhotoSwipe
-      gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, options);
-      
-      // 动态更新图片大小
-      gallery.listen('gettingData', function(index, item) {
-        var img = new Image();
-        img.src = item.src;
-        
-        img.onload = function() {
-          item.w = this.width;
-          item.h = this.height;
-          gallery.updateSize(true);
-        };
-      });
-      
       gallery.init();
     };
 

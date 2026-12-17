@@ -16,6 +16,10 @@
     </script>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if site.avatar %}<link rel="preload" as="image" href="{{ site.avatar }}" fetchpriority="high">{% endif %}
+    <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ 'assets/js/site.js' | file_hash }}" defer fetchpriority="high"></script>
+    <script src="{{ '/assets/js/clawd.js' | relative_url }}?v={{ 'assets/js/clawd.js' | file_hash }}" defer fetchpriority="high"></script>
+
     <title>{{ site.title }} | {{ site.affiliation }}</title>
 
     <meta name="google-site-verification" content="bzlBNvF77EU5m6s1-yv2ZdYFwqf1kc5qk0IIpuB6F1s" />
@@ -88,7 +92,7 @@
           {% if site.avatar %}
           <div class="avatar-stage">
             <div class="avatar-tile" data-contrib-mosaic>
-              <img class="avatar" src="{{ site.avatar }}" alt="{{ site.title }}" width="144" height="144" />
+              <img class="avatar" fetchpriority="high" loading="eager" src="{{ site.avatar }}" alt="{{ site.title }}" width="144" height="144" />
             </div>
           </div>
           {% endif %}
@@ -120,8 +124,28 @@
 
     </div>
 
-    <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ 'assets/js/site.js' | file_hash }}" defer></script>
-    <script src="{{ '/assets/js/clawd.js' | relative_url }}?v={{ 'assets/js/clawd.js' | file_hash }}" defer></script>
+    <script>
+      // Native lazy loading can start several large paper figures on the first screen.
+      (() => {
+        const avatar = document.querySelector('.avatar');
+        function releaseFigures() {
+          document.querySelectorAll('.pub-media img[data-src]').forEach(img => {
+            img.src = img.dataset.src;
+            img.removeAttribute('data-src');
+          });
+          window.removeEventListener('scroll', releaseFigures);
+          clearTimeout(timeout);
+        }
+        const timeout = setTimeout(releaseFigures, 3500);
+        if (!avatar || avatar.complete || location.hash || window.scrollY) {
+          releaseFigures();
+        } else {
+          avatar.addEventListener('load', releaseFigures, { once: true });
+          avatar.addEventListener('error', releaseFigures, { once: true });
+          window.addEventListener('scroll', releaseFigures, { passive: true, once: true });
+        }
+      })();
+    </script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY2V628H3G"></script>

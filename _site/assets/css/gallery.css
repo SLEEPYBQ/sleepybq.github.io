@@ -39,3 +39,16 @@
     margin-right: -10px;
   }
 }
+/* Reserve space even if the gallery library is unavailable. */
+#justified-gallery:not(.justified-gallery) img {
+  max-width: 100%;
+  height: auto;
+}
+
+#justified-gallery .gallery-item {
+  background-color: rgba(128, 128, 128, 0.12);
+}
+
+#justified-gallery img:not([src]) {
+  visibility: hidden;
+}

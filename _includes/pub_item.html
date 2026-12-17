@@ -1,6 +1,6 @@
 {%- assign p = include.pub -%}
 <li class="pub">
-  {% if p.image %}<div class="pub-media"><img src="{{ p.image }}" alt="" loading="lazy"></div>{% endif %}
+  {% if p.image %}<div class="pub-media"><img data-src="{{ p.image }}" alt="" loading="lazy"><noscript><img src="{{ p.image }}" alt="" loading="lazy"></noscript></div>{% endif %}
   <div class="pub-body">
     <div class="pub-title">{% if p.pdf %}<a href="{{ p.pdf }}" target="_blank" rel="noopener">{{ p.title }}</a>{% elsif p.code %}<a href="{{ p.code }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</div>
     <div class="pub-authors">{{ p.authors }}</div>
