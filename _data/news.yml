@@ -1,6 +1,10 @@
 # News shown in the left column, newest first.
 # date: shown as written; year: groups items into collapsible years.
 
+- date: "Dec 2026"
+  year: 2026
+  text: "I passed my PhD Qualifying Examination (PQE)!"
+
 - date: "Nov 2026"
   year: 2026
   text: "[MemoSync](https://github.com/SLEEPYBQ/MemoSync) is Open-Sourced now!"

@@ -1,6 +1,6 @@
 # Basic Information 
 title: Baiqiao Zhang
-position: PhD Student
+position: PhD Candidate
 affiliation: HKUST
 affiliation_link: https://cse.hkust.edu.hk/
 # Shown in the left profile column.
@@ -13,8 +13,8 @@ email: baiqiao.zhang@connect.ust.hk
 # Search Engine Optimization (SEO)
 # The following information is used to improve the website traffic from search engines, e.g., Google.
 # Search Engine Optimization (SEO)
-keywords: Baiqiao Zhang, HKUST, Human-Computer Interaction, Human-AI Alignment, AI Coding Agents, Developer-Agent Collaboration, MemoSync, PhD student
-description: Baiqiao Zhang is a PhD student in Computer Science and Engineering at HKUST, advised by Prof. Xiaojuan Ma, working on human-AI alignment between developers and AI coding agents.
+keywords: Baiqiao Zhang, HKUST, Human-Computer Interaction, Human-AI Alignment, AI Coding Agents, Developer-Agent Collaboration, MemoSync, PhD candidate
+description: Baiqiao Zhang is a PhD candidate in Computer Science and Engineering at HKUST, advised by Prof. Xiaojuan Ma, working on human-AI alignment between developers and AI coding agents.
 # url makes sitemap.xml / robots.txt emit absolute URLs (relative <loc> entries are invalid and ignored by Google).
 url: https://baiqiaozhang.cc
 canonical: https://baiqiaozhang.cc/
