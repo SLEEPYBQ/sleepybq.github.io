@@ -42,8 +42,10 @@ I'll join HKUST as a PhD student in 2025 Fall, My advisor is Assoc. Prof. [Xiaoj
 <h2 id="awards"><i class="ph ph-trophy"></i>Awards</h2>
 
 <dl class="rows rows--dated">
+  {% comment %}
   <dt>Aug. 2025</dt>
   <dd markdown="span">ACM MM 2025 Outstanding Paper.</dd>
+  {% endcomment %}
   <dt>Feb. 2025</dt>
   <dd markdown="span">Outstanding Graduate of Shandong University (**6%**).</dd>
   <dt>Nov. 2024</dt>

@@ -1,13 +1,13 @@
 main:
 
-  - title: "E-Tactile Flow: Exploring A Novel Path of Pain Relief through Interactive Electrotactile Stimulation"
-    authors: Shilong Liu, Yongjiu Lin, Hongnan Lin, Yihan Ma, Chao Zhou, Yan Hu, <strong>Baiqiao Zhang</strong>, Xiangxian Li, Teng Han*, Yulong Bian* (*Corresponding authors)
-    conference_short: IMWUT
-    conference: Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies, 2026.
-    pdf: https://dl.acm.org/doi/10.1145/3831989
-    bibtex: ./assets/bib/pain.txt
-    image: ./assets/img/pain.png
-    notes: Oral Presentation
+  # - title: "E-Tactile Flow: Exploring A Novel Path of Pain Relief through Interactive Electrotactile Stimulation"
+  #   authors: Shilong Liu, Yongjiu Lin, Hongnan Lin, Yihan Ma, Chao Zhou, Yan Hu, <strong>Baiqiao Zhang</strong>, Xiangxian Li, Teng Han*, Yulong Bian* (*Corresponding authors)
+  #   conference_short: IMWUT
+  #   conference: Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies, 2026.
+  #   pdf: https://dl.acm.org/doi/10.1145/3831989
+  #   bibtex: ./assets/bib/pain.txt
+  #   image: ./assets/img/pain.png
+  #   notes: Oral Presentation
   
   - title: "Rethinking Personality Assessment from Human-Agent Dialogues: Fewer Rounds May Be Better Than More"
     authors: <strong>Baiqiao Zhang</strong>, Zhifeng Liao, Xiangxian Li*, Chao Zhou, Juan Liu, Xiaojuan Ma*, Yulong Bian* (*Corresponding authors)
@@ -19,34 +19,34 @@ main:
     image: ./assets/img/EMNLP_final_teaser.png
     notes: Findings (Also Presented in 4th HCI+NLP Workshop)
 
-  - title: "LLM-empowered Dynamic Prompt Routing for Vision-Language Models Tuning under Long-Tailed Distributions"
-    authors: Yongju Jia, Jiarui Ma, Xiangxian Li*, <strong>Baiqiao Zhang</strong>, XianhuiCao, Juan Liu, Yulong Bian (*Corresponding author)
-    conference_short: EMNLP
-    conference: The Conference on Empirical Methods in Natural Language Processing, 2025.
-    pdf: https://aclanthology.org/2025.findings-emnlp.799.pdf
-    bibtex: ./assets/bib/EMNLP2.txt
-    image: ./assets/img/preprint3.png
-    notes: Findings
-    code: https://github.com/Sha843/MDPR
+  # - title: "LLM-empowered Dynamic Prompt Routing for Vision-Language Models Tuning under Long-Tailed Distributions"
+  #   authors: Yongju Jia, Jiarui Ma, Xiangxian Li*, <strong>Baiqiao Zhang</strong>, XianhuiCao, Juan Liu, Yulong Bian (*Corresponding author)
+  #   conference_short: EMNLP
+  #   conference: The Conference on Empirical Methods in Natural Language Processing, 2025.
+  #   pdf: https://aclanthology.org/2025.findings-emnlp.799.pdf
+  #   bibtex: ./assets/bib/EMNLP2.txt
+  #   image: ./assets/img/preprint3.png
+  #   notes: Findings
+  #   code: https://github.com/Sha843/MDPR
 
-  - title: "MAGNeT: Multimodal Adaptive Gaussian Networks for Intent Inference in Moving Target Selection across Complex Scenario"
-    authors: Xiangxian Li, Yawen Zheng*, <strong>Baiqiao Zhang</strong>, Yijia Ma, XianhuiCao, Juan Liu, Yulong Bian, Jin Huang, Chenglei Yang (*Corresponding author)
-    conference_short: ACM MM
-    conference: ACM International Conference on Multimedia, 2025
-    pdf: https://dl.acm.org/doi/abs/10.1145/3746027.3758187
-    bibtex: ./assets/bib/MM.txt
-    image: ./assets/img/preprint4.png
-    code: https://github.com/yibuxulong/MAGNeT
-    notes: Oral Presentation (Outstanding Paper)
+  # - title: "MAGNeT: Multimodal Adaptive Gaussian Networks for Intent Inference in Moving Target Selection across Complex Scenario"
+  #   authors: Xiangxian Li, Yawen Zheng*, <strong>Baiqiao Zhang</strong>, Yijia Ma, XianhuiCao, Juan Liu, Yulong Bian, Jin Huang, Chenglei Yang (*Corresponding author)
+  #   conference_short: ACM MM
+  #   conference: ACM International Conference on Multimedia, 2025
+  #   pdf: https://dl.acm.org/doi/abs/10.1145/3746027.3758187
+  #   bibtex: ./assets/bib/MM.txt
+  #   image: ./assets/img/preprint4.png
+  #   code: https://github.com/yibuxulong/MAGNeT
+  #   notes: Oral Presentation (Outstanding Paper)
 
-  - title: "Multi-sensory Simulation of Wind Sensation (MSSWS): An Approach of Reducing Motion Sickness in Passive Virtual Driving"
-    authors: Yuan yue, Chao Zhou, Tangjun Qu, <strong>Baiqiao Zhang</strong>, Juan Liu, Junhao Wang, Tianren Luo, Yulong Bian* (*Corresponding author)
-    conference_short: IEEE VR
-    conference: IEEE Virtual Reality conference, 2025.
-    pdf: https://ieeexplore.ieee.org/abstract/document/10972876
-    bibtex: ./assets/bib/VRs.txt
-    image: ./assets/img/VR.png
-    notes: Poster
+  # - title: "Multi-sensory Simulation of Wind Sensation (MSSWS): An Approach of Reducing Motion Sickness in Passive Virtual Driving"
+  #   authors: Yuan yue, Chao Zhou, Tangjun Qu, <strong>Baiqiao Zhang</strong>, Juan Liu, Junhao Wang, Tianren Luo, Yulong Bian* (*Corresponding author)
+  #   conference_short: IEEE VR
+  #   conference: IEEE Virtual Reality conference, 2025.
+  #   pdf: https://ieeexplore.ieee.org/abstract/document/10972876
+  #   bibtex: ./assets/bib/VRs.txt
+  #   image: ./assets/img/VR.png
+  #   notes: Poster
 
   - title: "Enhancing Recognition of Stereotyped Movements in ASD Children through Action Pattern Mining and Multi-Channel Fusion"
     authors: <strong>Baiqiao Zhang</strong>, Yanran Yuan, Wei Qin, Xiangxian Li, Weiying Liu, Wenxin Yao, Yulong Bian, Juan Liu* (*Corresponding author)
@@ -68,32 +68,32 @@ main:
     image: ./assets/img/ubicomp.png
     notes: Oral Presentation
 
-  - title: "Becoming An Animal? Exploring Proteus Effect Based on Human-avatar Hand Gesture Consistency"
-    authors: Tangjun Qu, Junjie Wang, Yongjiu Lin, Juan Liu, Chao Zhou, <strong>Baiqiao Zhang</strong>, Kaiyuan Jiang, Yulong Bian* (*Corresponding author)
-    conference_short: ISMAR
-    conference: IEEE International Symposium on Mixed and Augmented Reality <strong>(ISMAR)</strong>, 2024.
-    pdf: https://ieeexplore.ieee.org/abstract/document/10765491
-    bibtex: ./assets/bib/pt.txt
-    image: ./assets/img/proteus.png
-    notes: Oral Presentation  
+  # - title: "Becoming An Animal? Exploring Proteus Effect Based on Human-avatar Hand Gesture Consistency"
+  #   authors: Tangjun Qu, Junjie Wang, Yongjiu Lin, Juan Liu, Chao Zhou, <strong>Baiqiao Zhang</strong>, Kaiyuan Jiang, Yulong Bian* (*Corresponding author)
+  #   conference_short: ISMAR
+  #   conference: IEEE International Symposium on Mixed and Augmented Reality <strong>(ISMAR)</strong>, 2024.
+  #   pdf: https://ieeexplore.ieee.org/abstract/document/10765491
+  #   bibtex: ./assets/bib/pt.txt
+  #   image: ./assets/img/proteus.png
+  #   notes: Oral Presentation
 
-  - title: "Positive or Negative? The Effect of Self-motion Speed on Flow Experience is Moderated by Susceptibility to VR Sickness"
-    authors: Chao Zhou, Juan Liu, Wenxiu Geng, <strong>Baiqiao Zhang</strong>, Kaiyuan Jiang, Yulong Bian* (*Corresponding author)
-    conference_short: ISMAR
-    conference: IEEE International Symposium on Mixed and Augmented Reality <strong>(ISMAR Adjuct)</strong>, 2024.
-    pdf: https://ieeexplore.ieee.org/document/10765313
-    bibtex: ./assets/bib/sickness.txt
-    image: ./assets/img/sickness.png
-    notes: Poster
+  # - title: "Positive or Negative? The Effect of Self-motion Speed on Flow Experience is Moderated by Susceptibility to VR Sickness"
+  #   authors: Chao Zhou, Juan Liu, Wenxiu Geng, <strong>Baiqiao Zhang</strong>, Kaiyuan Jiang, Yulong Bian* (*Corresponding author)
+  #   conference_short: ISMAR
+  #   conference: IEEE International Symposium on Mixed and Augmented Reality <strong>(ISMAR Adjuct)</strong>, 2024.
+  #   pdf: https://ieeexplore.ieee.org/document/10765313
+  #   bibtex: ./assets/bib/sickness.txt
+  #   image: ./assets/img/sickness.png
+  #   notes: Poster
 
 
-  - title: "Self-Guided DMT: Exploring a Novel Paradigm of Dance Movement Therapy in Mixed Reality for Children with ASD"
-    authors: Weiying Liu, Yanyan Zhang, <strong>Baiqiao Zhang</strong>, Qianqian Xiong, Hong Zhao, Sheng Li*, Juan Liu*, Yulong Bian (*Corresponding authors)
-    conference_short: TVCG
-    conference: IEEE Transactions on Visualization and Computer Graphics <strong>(TVCG)</strong>, 2024.
-    pdf: https://ieeexplore.ieee.org/abstract/document/10463763
-    bibtex: ./assets/bib/asd.txt
-    image: ./assets/img/tvcg.png
+  # - title: "Self-Guided DMT: Exploring a Novel Paradigm of Dance Movement Therapy in Mixed Reality for Children with ASD"
+  #   authors: Weiying Liu, Yanyan Zhang, <strong>Baiqiao Zhang</strong>, Qianqian Xiong, Hong Zhao, Sheng Li*, Juan Liu*, Yulong Bian (*Corresponding authors)
+  #   conference_short: TVCG
+  #   conference: IEEE Transactions on Visualization and Computer Graphics <strong>(TVCG)</strong>, 2024.
+  #   pdf: https://ieeexplore.ieee.org/abstract/document/10463763
+  #   bibtex: ./assets/bib/asd.txt
+  #   image: ./assets/img/tvcg.png
 
   # - title: "Mnemonics Training: Multi-Class Incremental Learning without Forgetting"
   #   authors: <strong>Yaoyao Liu</strong>, Yuting Su, An-An Liu, Bernt Schiele, Qianru Sun
